@@ -249,6 +249,8 @@
 21791	5	Imbued saradomin cape
 21793	4	Imbued guthix cape
 21795	4	Imbued zamorak cape
+# Imbued ancient cape replaces whichever god cape it was made from; issue #54.
+34633	5	Imbued ancient cape
 22109	4	Ava's assembler
 22275	2	Green d'hide shield
 22284	3	Black d'hide shield
