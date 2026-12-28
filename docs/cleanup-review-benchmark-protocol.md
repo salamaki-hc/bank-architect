@@ -5,7 +5,7 @@ This note defines the proposed reproducible multi-seed benchmark for Workstream 
 the seed list or scale requires updating this note and the test-scope
 `CleanupReviewBenchmarkProtocol` together.
 
-## Protocol version 2
+## Protocol version 3
 
 | Field | Value |
 |---|---|
@@ -17,9 +17,14 @@ the seed list or scale requires updating this note and the test-scope
 | Simulated scenario banks | 1,800 |
 | Seed derivation within each protocol seed | `protocol seed + zero-based run index` |
 | Registry resource | `src/main/resources/com/pkoka5/ironmanbankarchitect/catalog/item-registry.tsv` |
-| Registry SHA-256 | `2f577111a105866c26b03b142895ac719ee89a455d060535252580b0b329f028` (line endings normalised to LF) |
+| Registry SHA-256 | `3227bad6c8d39e26e16e70142f101fd610c8ee2c88d72fbcf6299c01b74022ad` (line endings normalised to LF) |
 
-Version 2 adds 24 reviewed Fractured Archive reward states to the registry on
+Version 3 adds the seven Imbued ancient cape states (issue #54) to the registry
+on 13 December 2026. Seeds, scale, scenarios and occurrence semantics are unchanged.
+The version 2 registry's LF fingerprint was
+`2f577111a105866c26b03b142895ac719ee89a455d060535252580b0b329f028`.
+
+Version 2 added 24 reviewed Fractured Archive reward states to the registry on
 23 October 2026. Seeds, scale, scenarios and occurrence semantics are unchanged.
 The old registry's LF fingerprint was
 `97331c2f6826461713807b576e6b17a0dc4fd8ffdcc5e6b7ec94f79191ff96bf`.

@@ -359,6 +359,8 @@
 34419	3	Amulet of earth
 34425	3	Amulet of fire
 34428	4	Elemental amulet
+# 2026-12-13: Imbued ancient cape, same stage as Imbued saradomin cape; issue #54.
+34633	5	Imbued ancient cape
 # Fractured Archive raid-tier navigation; roles remain contextual, not universal DPS claims.
 34681	5	Ascension crossbows
 34715	5	Obligator
