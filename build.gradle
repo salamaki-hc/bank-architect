@@ -124,7 +124,8 @@ tasks.register('verifySimulationBaselines') {
 		def expected = [
 			// Reviewed unknown-handedness policy: seed 20260737 retains its offhand (+3 minimum swaps); other reports stay identical.
 			// Evidence: docs/testing/claude-review-follow-up-2026-10-25.md.
-			'report.tsv': '508b2d96f85a68b98b5eb671bb0701a2901a1f56df6adc83a7dc994a1fd5bc47',
+			// God vestments move from Clues to Combat gear: only seeds 20260728 and 20260751 hold any, and only their move counts change.
+			'report.tsv': '583ce85832512d32f3924de5336b75b999bc4abc9e263717015a37c4612599f1',
 			'cleanup-review.tsv': '00c1f0eac9310e3ec869fe7c29aebdf4e3aa85c800b02adc01afd124f84f1fdf',
 			// Issue #50: Skeletal visage leaves Cleanup (one ID, twelve aggregate occurrences).
 			// All 1,950 banks complete; standard reports stay identical. See docs/testing/visage-components-2026-10-31.md.

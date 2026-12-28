@@ -13,17 +13,17 @@ public class CleanupReviewCurationRound3Test
 	{
 		assertFamily(ItemCategory.GEAR, "combat-gear",
 			10374, 10382, 10390, 12496, 12504, 12512); // Functional blessed ranged coifs
-		assertFamily(ItemCategory.CLUE, "clues-cosmetics",
+		assertFamily(ItemCategory.GEAR, "combat-gear",
 			10440, 10442, 10444, 12199, 12263, 12275); // God croziers
-		assertFamily(ItemCategory.CLUE, "clues-cosmetics",
+		assertFamily(ItemCategory.GEAR, "combat-gear",
 			10446, 10448, 10450, 12197, 12261, 12273); // God cloaks
-		assertFamily(ItemCategory.CLUE, "clues-cosmetics",
+		assertFamily(ItemCategory.GEAR, "combat-gear",
 			10452, 10454, 10456, 12203, 12259, 12271); // God mitres
-		assertFamily(ItemCategory.CLUE, "clues-cosmetics",
+		assertFamily(ItemCategory.GEAR, "combat-gear",
 			10458, 10460, 10462, 12193, 12253, 12265); // God robe tops
-		assertFamily(ItemCategory.CLUE, "clues-cosmetics",
+		assertFamily(ItemCategory.GEAR, "combat-gear",
 			10464, 10466, 10468, 12195, 12255, 12267); // God robe bottoms
-		assertFamily(ItemCategory.CLUE, "clues-cosmetics",
+		assertFamily(ItemCategory.GEAR, "combat-gear",
 			10470, 10472, 10474, 12201, 12257, 12269); // God stoles
 
 		assertFamily(ItemCategory.CLUE, "clues-cosmetics",

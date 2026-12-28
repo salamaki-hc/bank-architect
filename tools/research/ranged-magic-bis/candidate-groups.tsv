@@ -141,6 +141,7 @@ magic	2	2	0	300	0	0	xerician	^Xerician robe$
 magic	0	2	0	200	0	0	wizard	^(Blue|Black) wizard hat( \((g|t)\))?$
 magic	1	2	0	200	0	0	wizard	^(Blue|Black) wizard robe( \((g|t)\))?$
 magic	2	1	0	100	0	0	monk	^Zamorak monk bottom$
+magic	2	1	0	200	0	0	vestment	^(Saradomin|Guthix|Zamorak|Ancient|Armadyl|Bandos) robe legs$
 magic	3	2	0	1000	0	0	imbued-cape	^Imbued (saradomin|guthix|zamorak)( max)? cape$
 magic	3	2	0	600	0	0	god-cape	^(Saradomin|Guthix|Zamorak) cape$
 magic	4	2	0	1000	0	0	occult	^Occult necklace( \(or\))?$

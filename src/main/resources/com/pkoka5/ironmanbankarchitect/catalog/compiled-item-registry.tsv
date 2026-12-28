@@ -10438,41 +10438,41 @@
 10437	Trail Elegant Shirt Female P	CLEANUP	cleanup	
 10438	Purple elegant skirt	CLUE	cosmetic	
 10439	Trail Elegant Pants Female P	CLEANUP	cleanup	
-10440	Saradomin crozier	CLUE	cosmetic	
+10440	Saradomin crozier	GEAR	weapon	prayer-gear
 10441	Trail Saradomin Staff	GEAR	gear	
-10442	Guthix crozier	CLUE	cosmetic	
+10442	Guthix crozier	GEAR	weapon	prayer-gear
 10443	Trail Guthix Staff	GEAR	gear	
-10444	Zamorak crozier	CLUE	cosmetic	
+10444	Zamorak crozier	GEAR	weapon	prayer-gear
 10445	Trail Zamorak Staff	GEAR	gear	
-10446	Saradomin cloak	CLUE	cosmetic	
+10446	Saradomin cloak	GEAR	cape	prayer-gear
 10447	Trail Saradomin Cloak	CLEANUP	cleanup	
-10448	Guthix cloak	CLUE	cosmetic	
+10448	Guthix cloak	GEAR	cape	prayer-gear
 10449	Trail Guthix Cloak	CLEANUP	cleanup	
-10450	Zamorak cloak	CLUE	cosmetic	
+10450	Zamorak cloak	GEAR	cape	prayer-gear
 10451	Trail Zamorak Cloak	CLEANUP	cleanup	
-10452	Saradomin mitre	CLUE	cosmetic	
+10452	Saradomin mitre	GEAR	head	prayer-gear
 10453	Trail Saradomin Mitre	CLEANUP	cleanup	
-10454	Guthix mitre	CLUE	cosmetic	
+10454	Guthix mitre	GEAR	head	prayer-gear
 10455	Trail Guthix Mitre	CLEANUP	cleanup	
-10456	Zamorak mitre	CLUE	cosmetic	
+10456	Zamorak mitre	GEAR	head	prayer-gear
 10457	Trail Zamorak Mitre	CLEANUP	cleanup	
-10458	Saradomin robe top	CLUE	cosmetic	
+10458	Saradomin robe top	GEAR	body	prayer-gear
 10459	Trail Saradomin Robe T	GEAR	gear	
-10460	Zamorak robe top	CLUE	cosmetic	
+10460	Zamorak robe top	GEAR	body	prayer-gear
 10461	Trail Zamorak Robe T	GEAR	gear	
-10462	Guthix robe top	CLUE	cosmetic	
+10462	Guthix robe top	GEAR	body	prayer-gear
 10463	Trail Guthix Robe T	GEAR	gear	
-10464	Saradomin robe legs	CLUE	cosmetic	
+10464	Saradomin robe legs	GEAR	legs	prayer-gear
 10465	Trail Saradomin Robe L	GEAR	gear	
-10466	Guthix robe legs	CLUE	cosmetic	
+10466	Guthix robe legs	GEAR	legs	prayer-gear
 10467	Trail Guthix Robe L	GEAR	gear	
-10468	Zamorak robe legs	CLUE	cosmetic	
+10468	Zamorak robe legs	GEAR	legs	prayer-gear
 10469	Trail Zamorak Robe L	GEAR	gear	
-10470	Saradomin stole	CLUE	cosmetic	
+10470	Saradomin stole	GEAR	neck	prayer-gear
 10471	Trail Saradomin Scarf	CLEANUP	cleanup	
-10472	Guthix stole	CLUE	cosmetic	
+10472	Guthix stole	GEAR	neck	prayer-gear
 10473	Trail Guthix Scarf	CLEANUP	cleanup	
-10474	Zamorak stole	CLUE	cosmetic	
+10474	Zamorak stole	GEAR	neck	prayer-gear
 10475	Trail Zamorak Scarf	CLEANUP	cleanup	
 10476	Purple sweets	POTION	food	
 10477	Trail Sweets2	CLEANUP	cleanup	
@@ -12191,17 +12191,17 @@
 12190	Clue scroll (easy)	CLUE	treasure-trail	
 12191	Clue scroll (easy)	CLUE	treasure-trail	
 12192	Clue scroll (easy)	CLUE	treasure-trail	
-12193	Ancient robe top	CLUE	cosmetic	
+12193	Ancient robe top	GEAR	body	prayer-gear
 12194	Trail Ancient Robe T	GEAR	gear	
-12195	Ancient robe legs	CLUE	cosmetic	
+12195	Ancient robe legs	GEAR	legs	prayer-gear
 12196	Trail Ancient Robe L	GEAR	gear	
-12197	Ancient cloak	CLUE	cosmetic	
+12197	Ancient cloak	GEAR	cape	prayer-gear
 12198	Trail Ancient Cloak	CLEANUP	cleanup	
-12199	Ancient crozier	CLUE	cosmetic	
+12199	Ancient crozier	GEAR	weapon	prayer-gear
 12200	Trail Ancient Staff	GEAR	gear	
-12201	Ancient stole	CLUE	cosmetic	
+12201	Ancient stole	GEAR	neck	prayer-gear
 12202	Trail Ancient Scarf	CLEANUP	cleanup	
-12203	Ancient mitre	CLUE	cosmetic	
+12203	Ancient mitre	GEAR	head	prayer-gear
 12204	Trail Ancient Mitre	CLEANUP	cleanup	
 12205	Bronze platebody (g)	GEAR	body	
 12206	Bronze Platebody Gold	GEAR	body	
@@ -12251,29 +12251,29 @@
 12250	Imp Mask	CLEANUP	cleanup	
 12251	Goblin mask	CLEANUP	cleanup	
 12252	Goblin Mask	CLEANUP	cleanup	
-12253	Armadyl robe top	CLUE	cosmetic	
+12253	Armadyl robe top	GEAR	body	prayer-gear
 12254	Trail Armadyl Robe T	GEAR	gear	
-12255	Armadyl robe legs	CLUE	cosmetic	
+12255	Armadyl robe legs	GEAR	legs	prayer-gear
 12256	Trail Armadyl Robe L	GEAR	gear	
-12257	Armadyl stole	CLUE	cosmetic	
+12257	Armadyl stole	GEAR	neck	prayer-gear
 12258	Trail Armadyl Scarf	CLEANUP	cleanup	
-12259	Armadyl mitre	CLUE	cosmetic	
+12259	Armadyl mitre	GEAR	head	prayer-gear
 12260	Trail Armadyl Mitre	CLEANUP	cleanup	
-12261	Armadyl cloak	CLUE	cosmetic	
+12261	Armadyl cloak	GEAR	cape	prayer-gear
 12262	Trail Armadyl Cloak	CLEANUP	cleanup	
-12263	Armadyl crozier	CLUE	cosmetic	
+12263	Armadyl crozier	GEAR	weapon	prayer-gear
 12264	Trail Armadyl Staff	GEAR	gear	
-12265	Bandos robe top	CLUE	cosmetic	
+12265	Bandos robe top	GEAR	body	prayer-gear
 12266	Trail Bandos Robe T	GEAR	gear	
-12267	Bandos robe legs	CLUE	cosmetic	
+12267	Bandos robe legs	GEAR	legs	prayer-gear
 12268	Trail Bandos Robe L	GEAR	gear	
-12269	Bandos stole	CLUE	cosmetic	
+12269	Bandos stole	GEAR	neck	prayer-gear
 12270	Trail Bandos Scarf	CLEANUP	cleanup	
-12271	Bandos mitre	CLUE	cosmetic	
+12271	Bandos mitre	GEAR	head	prayer-gear
 12272	Trail Bandos Mitre	CLEANUP	cleanup	
-12273	Bandos cloak	CLUE	cosmetic	
+12273	Bandos cloak	GEAR	cape	prayer-gear
 12274	Trail Bandos Cloak	CLEANUP	cleanup	
-12275	Bandos crozier	CLUE	cosmetic	
+12275	Bandos crozier	GEAR	weapon	prayer-gear
 12276	Trail Bandos Staff	GEAR	gear	
 12277	Mithril platebody (g)	GEAR	body	
 12278	Mithril Platebody Gold	GEAR	body	

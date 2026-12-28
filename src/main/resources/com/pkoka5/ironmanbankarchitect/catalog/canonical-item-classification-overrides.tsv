@@ -2646,47 +2646,47 @@
 12504	GEAR	head	Bandos coif: functional blessed ranged armour
 12512	GEAR	head	Armadyl coif: functional blessed ranged armour
 # Complete six-god Treasure Trails crozier family.
-10440	CLUE	cosmetic
-10442	CLUE	cosmetic
-10444	CLUE	cosmetic
-12199	CLUE	cosmetic
-12263	CLUE	cosmetic
-12275	CLUE	cosmetic
+10440	GEAR	weapon	Saradomin crozier: functional prayer vestment
+10442	GEAR	weapon	Guthix crozier: functional prayer vestment
+10444	GEAR	weapon	Zamorak crozier: functional prayer vestment
+12199	GEAR	weapon	Ancient crozier: functional prayer vestment
+12263	GEAR	weapon	Armadyl crozier: functional prayer vestment
+12275	GEAR	weapon	Bandos crozier: functional prayer vestment
 # Complete six-god Treasure Trails cloak family.
-10446	CLUE	cosmetic
-10448	CLUE	cosmetic
-10450	CLUE	cosmetic
-12197	CLUE	cosmetic
-12261	CLUE	cosmetic
-12273	CLUE	cosmetic
+10446	GEAR	cape	Saradomin cloak: functional prayer vestment
+10448	GEAR	cape	Guthix cloak: functional prayer vestment
+10450	GEAR	cape	Zamorak cloak: functional prayer vestment
+12197	GEAR	cape	Ancient cloak: functional prayer vestment
+12261	GEAR	cape	Armadyl cloak: functional prayer vestment
+12273	GEAR	cape	Bandos cloak: functional prayer vestment
 # Complete six-god Treasure Trails mitre family.
-10452	CLUE	cosmetic
-10454	CLUE	cosmetic
-10456	CLUE	cosmetic
-12203	CLUE	cosmetic
-12259	CLUE	cosmetic
-12271	CLUE	cosmetic
+10452	GEAR	head	Saradomin mitre: functional prayer vestment
+10454	GEAR	head	Guthix mitre: functional prayer vestment
+10456	GEAR	head	Zamorak mitre: functional prayer vestment
+12203	GEAR	head	Ancient mitre: functional prayer vestment
+12259	GEAR	head	Armadyl mitre: functional prayer vestment
+12271	GEAR	head	Bandos mitre: functional prayer vestment
 # Complete six-god Treasure Trails robe-top family.
-10458	CLUE	cosmetic
-10460	CLUE	cosmetic
-10462	CLUE	cosmetic
-12193	CLUE	cosmetic
-12253	CLUE	cosmetic
-12265	CLUE	cosmetic
+10458	GEAR	body	Saradomin robe top: functional prayer vestment
+10460	GEAR	body	Zamorak robe top: functional prayer vestment
+10462	GEAR	body	Guthix robe top: functional prayer vestment
+12193	GEAR	body	Ancient robe top: functional prayer vestment
+12253	GEAR	body	Armadyl robe top: functional prayer vestment
+12265	GEAR	body	Bandos robe top: functional prayer vestment
 # Complete six-god Treasure Trails robe-bottom family.
-10464	CLUE	cosmetic
-10466	CLUE	cosmetic
-10468	CLUE	cosmetic
-12195	CLUE	cosmetic
-12255	CLUE	cosmetic
-12267	CLUE	cosmetic
+10464	GEAR	legs	Saradomin robe legs: functional prayer vestment
+10466	GEAR	legs	Guthix robe legs: functional prayer vestment
+10468	GEAR	legs	Zamorak robe legs: functional prayer vestment
+12195	GEAR	legs	Ancient robe legs: functional prayer vestment
+12255	GEAR	legs	Armadyl robe legs: functional prayer vestment
+12267	GEAR	legs	Bandos robe legs: functional prayer vestment
 # Complete six-god Treasure Trails stole family.
-10470	CLUE	cosmetic
-10472	CLUE	cosmetic
-10474	CLUE	cosmetic
-12201	CLUE	cosmetic
-12257	CLUE	cosmetic
-12269	CLUE	cosmetic
+10470	GEAR	neck	Saradomin stole: functional prayer vestment
+10472	GEAR	neck	Guthix stole: functional prayer vestment
+10474	GEAR	neck	Zamorak stole: functional prayer vestment
+12201	GEAR	neck	Ancient stole: functional prayer vestment
+12257	GEAR	neck	Armadyl stole: functional prayer vestment
+12269	GEAR	neck	Bandos stole: functional prayer vestment
 # Complete Treasure Trails metal-cane family.
 12373	CLUE	cosmetic
 12375	CLUE	cosmetic
