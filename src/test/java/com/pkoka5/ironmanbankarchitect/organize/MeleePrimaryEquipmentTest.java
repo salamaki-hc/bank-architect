@@ -285,6 +285,22 @@ public class MeleePrimaryEquipmentTest
 			first(Collections.emptyMap(),8850,11283));
 	}
 
+	@Test public void antiDragonShieldHasNoPriorityOverShieldsWithBetterGeneralStats()
+	{
+		// Wiki bonuses. The Anti-dragon shield is only stronger against dragonfire.
+		Map<Integer,GearStats> stats = new LinkedHashMap<>();
+		stats.put(1540,shield(0,0,0,7,9,8,2,8));
+		stats.put(1201,shield(-8,-3,0,44,48,46,-1,46)); // Rune kiteshield
+		stats.put(1185,shield(-6,0,0,38,40,36,0,38)); // Rune sq shield
+		stats.put(1199,shield(-8,-3,0,27,31,29,-1,29)); // Adamant kiteshield
+		stats.put(10826,shield(-10,-10,0,17,17,31,-4,33)); // Neitiznot shield
+		assertEquals(1201,first(stats,1540,1185,1199,1201,10826));
+		for (int better : new int[]{1201,1185,1199,10826}) assertEquals(better,first(stats,1540,better));
+		assertEquals("without stats the name must not read as dragon gear",1201,
+			first(Collections.emptyMap(),1540,1201));
+		assertEquals("it still fills the slot when nothing else can",1540,first(stats,1540));
+	}
+
 	@Test public void twoHandedPrimaryOmitsItsOffhandAndAOneHandedReplacementRestoresIt()
 	{
 		GearItemSorter.GearLayout twoHanded = plan(items(22325,22322),FROZEN);
@@ -407,6 +423,10 @@ public class MeleePrimaryEquipmentTest
 	private static GearStats controlled(GearSlot slot,int attack,int strength,int prayer,int defence)
 	{
 		return new GearStats(slot,attack,attack,attack,0,0,strength,0,prayer,defence);
+	}
+	private static GearStats shield(int magic,int ranged,int prayer,int stabDef,int slashDef,int crushDef,int magicDef,int rangedDef)
+	{
+		return new GearStats(GearSlot.SHIELD,0,0,0,magic,ranged,0,0,prayer,stabDef,slashDef,crushDef,magicDef,rangedDef,0,0);
 	}
 	private static GearStats weapon(int attack,int strength,int ticks)
 	{

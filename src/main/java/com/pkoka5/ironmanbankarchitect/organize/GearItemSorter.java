@@ -428,7 +428,8 @@ final class GearItemSorter
 			return tier.getAsInt() * GEAR_TIER_SCORE_STEP;
 		}
 
-		String name = normalized(item.getDisplayName());
+		// The Anti-dragon shield is named after its target; it is not dragon-tier gear.
+		String name = normalized(item.getDisplayName()).replace("anti-dragon", "");
 		int score = 0;
 		for (int stage = 1; stage <= 5; stage++)
 			if (containsAny(name, ClassificationNames.group(75 + stage))) score = stage * GEAR_TIER_SCORE_STEP;

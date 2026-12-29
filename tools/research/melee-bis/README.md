@@ -118,6 +118,8 @@ primary Melee shield; the physical offhand is retained and remains available.
 Only Avernic/Dragon defenders receive the explicit accuracy preference over
 Dragonfire shield. Lower defenders compare actual raw bonuses in the ordinary
 offhand group, so Bronze defender cannot win just because it is a defender.
+The Anti-dragon shield is deliberately not listed: it only helps against
+dragonfire, so it competes on tier and stats with ordinary shields.
 
 The July [released gear update](https://oldschool.runescape.wiki/w/Update:Summer_Sweep-Up_Gear_%26_PvM_Changes)
 confirms current Mace/Rapier/Saeldor bonuses and that Soulreaper stacks no longer
