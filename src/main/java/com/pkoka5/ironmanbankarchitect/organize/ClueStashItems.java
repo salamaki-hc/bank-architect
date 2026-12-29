@@ -20,11 +20,26 @@ public final class ClueStashItems
 	}
 
 	/**
+	 * Reads the lists the STASH Tracker plugin saves for an account. It removes a list that becomes
+	 * empty, so built units alone still prove that none are filled.
+	 *
+	 * @return object IDs of filled units, or null when the tracker has saved nothing
+	 */
+	public static Set<Integer> filledUnits(String trackerBuilt, String trackerFilled)
+	{
+		if (trackerBuilt == null && trackerFilled == null) return null;
+		Set<String> names = trackerFilled == null ? Collections.emptySet()
+			: new HashSet<>(Arrays.asList(trackerFilled.split(",")));
+		return UNITS.stream().filter(unit -> names.contains(unit.trackerName)).map(unit -> unit.id)
+			.collect(Collectors.toSet());
+	}
+
+	/**
 	 * Advice for one bank item, or an empty string when no STASH unit uses it.
 	 * Each unit holds its own copy, so an item shared by two empty units is needed twice.
 	 * Where a clue accepts alternatives, only the first one in the bank is reserved for it.
 	 *
-	 * @param filled object IDs of filled units, or null when the STASH chart was never read
+	 * @param filled object IDs of filled units, or null when they are unknown
 	 */
 	public static String note(int itemId, int quantity, IntPredicate inBank, Set<Integer> filled)
 	{
@@ -49,7 +64,7 @@ public final class ClueStashItems
 		int count = needed.size();
 		String places = " (" + String.join("; ", needed.values()) + ").";
 		if (filled == null) return "Clues: used by " + count + " STASH unit" + (count == 1 ? "" : "s") + places
-			+ "\nOpen a STASH chart once (POH study or Watson's house) to leave out the filled ones.";
+			+ "\nTurn on the STASH Tracker plugin and open a STASH chart once to leave out the filled ones.";
 		return (quantity > count ? "Clues: keep " + count + " of your " + quantity
 			: "Clues: keep " + count + (quantity < count ? ", you have " + quantity + " here" : ""))
 			+ " for unfilled STASH unit" + (count == 1 ? "" : "s") + places;
@@ -62,11 +77,11 @@ public final class ClueStashItems
 		{
 			BundledTable.read(ClueStashItems.class.getResourceAsStream("clue-stash-items.tsv"),
 				"clue STASH items", false, true, (line, fields) -> {
-					if (fields.length != 4) throw new IOException("Invalid clue STASH row: " + line);
+					if (fields.length != 5) throw new IOException("Invalid clue STASH row: " + line);
 					List<int[]> items = new ArrayList<>();
 					for (String alternatives : fields[3].split(";"))
 						items.add(Arrays.stream(alternatives.split(",")).mapToInt(Integer::parseInt).toArray());
-					units.add(new Unit(Integer.parseInt(fields[0]), fields[1], fields[2], items));
+					units.add(new Unit(Integer.parseInt(fields[0]), fields[1], fields[2], items, fields[4]));
 				});
 		}
 		catch (IOException | NumberFormatException ex)
@@ -82,13 +97,15 @@ public final class ClueStashItems
 		private final String tier;
 		private final String place;
 		private final List<int[]> items;
+		private final String trackerName;
 
-		private Unit(int id, String tier, String place, List<int[]> items)
+		private Unit(int id, String tier, String place, List<int[]> items, String trackerName)
 		{
 			this.id = id;
 			this.tier = tier;
 			this.place = place;
 			this.items = items;
+			this.trackerName = trackerName;
 		}
 	}
 }

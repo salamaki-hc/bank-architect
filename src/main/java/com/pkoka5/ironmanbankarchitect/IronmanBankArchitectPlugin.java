@@ -94,7 +94,6 @@ public final class IronmanBankArchitectPlugin extends Plugin
 	private BankGuideOverlay guideOverlay;
 	private BankCategoryOverlay categoryOverlay;
 	private BankBlueprintOverlay blueprintOverlay;
-	private StashTracker stashTracker;
 	/** Items in the bank of the blueprint last asked about; only the Swing thread reads clue notes. */
 	private BankOrganizationPreview clueNoteBank;
 	private Set<Integer> clueNoteItems = Collections.emptySet();
@@ -142,7 +141,6 @@ public final class IronmanBankArchitectPlugin extends Plugin
 
 		panel = new IronmanBankArchitectPanel(guideController, this::analyzeBank, this::renderItemIcon,
 			this::resetCategoryOverrides, bankLayoutModel());
-		stashTracker = new StashTracker(client, configManager);
 		panel.configureClueNotes(this::clueNote);
 		panel.configureReleaseNotice(config::lastSeenRelease, config::setLastSeenRelease);
 		BankBlueprintOverlay previewOverlay = blueprintOverlay;
@@ -208,7 +206,6 @@ public final class IronmanBankArchitectPlugin extends Plugin
 		// down here. Closing bankAnalysis invalidates every queued callback.
 		guideController = null;
 		panel = null;
-		stashTracker = null;
 		clueNoteBank = null;
 		clueNoteItems = Collections.emptySet();
 		itemIcons.invalidateAll();
@@ -279,20 +276,6 @@ public final class IronmanBankArchitectPlugin extends Plugin
 		if (blueprintOverlay != null && blueprintOverlay.isActive() && event.getParam1() >>> 16 == InterfaceID.BANKMAIN
 			&& !blueprintOverlay.isTabView(event))
 		{ event.consume(); blueprintOverlay.close(); }
-		if (stashTracker != null && !event.isConsumed()) stashTracker.onMenuOptionClicked(event);
-	}
-	@Subscribe public void onScriptPreFired(ScriptPreFired event)
-	{
-		if (stashTracker != null) stashTracker.onScriptPreFired(event);
-	}
-	@Subscribe public void onScriptPostFired(ScriptPostFired event)
-	{
-		StashTracker tracker = stashTracker;
-		if (tracker != null && tracker.isChartScript(event.getScriptId())) clientThread.invokeLater(tracker::readChart);
-	}
-	@Subscribe public void onChatMessage(ChatMessage event)
-	{
-		if (stashTracker != null) stashTracker.onChatMessage(event);
 	}
 	@Subscribe public void onWidgetClosed(WidgetClosed event)
 	{
@@ -384,7 +367,7 @@ public final class IronmanBankArchitectPlugin extends Plugin
 		if (IronmanBankArchitectConfig.GROUP.equals(event.getGroup())
 			&& !String.valueOf(event.getKey()).endsWith(".rememberedBlueprint")
 			&& !Arrays.asList("suggestNextMove", "showCategoryOverlay", "hideSortedHighlights",
-				"categoryOverlayOpacity", "lastSeenRelease", StashTracker.FILLED_KEY).contains(event.getKey()))
+				"categoryOverlayOpacity", "lastSeenRelease").contains(event.getKey()))
 			refreshSettings();
 	}
 
@@ -1120,9 +1103,8 @@ public final class IronmanBankArchitectPlugin extends Plugin
 	private String clueNote(BankPreviewItem item)
 	{
 		BankGuideController controller = guideController;
-		StashTracker tracker = stashTracker;
 		BankOrganizationPreview bank = controller == null ? null : controller.organizationPreview();
-		if (bank == null || tracker == null) return "";
+		if (bank == null) return "";
 		if (bank != clueNoteBank)
 		{
 			clueNoteBank = bank;
@@ -1130,7 +1112,17 @@ public final class IronmanBankArchitectPlugin extends Plugin
 			for (BankPreviewItem owned : bank.getPlannedItems())
 				if (owned.getQuantity() > 0) clueNoteItems.add(owned.getItemId());
 		}
-		return ClueStashItems.note(item.getItemId(), item.getQuantity(), clueNoteItems::contains, tracker.filled());
+		return ClueStashItems.note(item.getItemId(), item.getQuantity(), clueNoteItems::contains, filledStashUnits());
+	}
+
+	/** The STASH Tracker plugin follows the units; its saved lists are the only link between the two. */
+	private Set<Integer> filledStashUnits()
+	{
+		// RuneLite only stores this once a plugin was switched on or off.
+		if ("false".equals(configManager.getConfiguration("runelite", "stashtrackerplugin"))) return null;
+		long account = client.getAccountHash();
+		return ClueStashItems.filledUnits(configManager.getConfiguration("stashtracker", "built." + account),
+			configManager.getConfiguration("stashtracker", "filled." + account));
 	}
 
 	private void renderItemIcon(BankPreviewItem item, JLabel label)

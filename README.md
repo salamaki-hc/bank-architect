@@ -127,10 +127,9 @@ stay out of the automatic outclassed-gear selection. Your own assignments still 
 
 For items used by emote clues, the tooltip counts the STASH units that still need
 one and names them. Each unfilled unit needs its own copy, and filled units need
-none. Open a STASH chart once per account, on the noticeboard in Watson's house or
-in the POH study, to record which units are filled. After that, deposits and
-withdrawals are followed automatically. Until then the tooltip lists every unit
-that uses the item. The note is advice only and never moves an item.
+none. Which units are filled comes from the separate **STASH Tracker** plugin, so
+turn that on and open a STASH chart once per account. Without it the tooltip lists
+every unit that uses the item. The note is advice only and never moves an item.
 
 In the main tab, assigning an
 item to Frequently Used also changes its sorting role, even when its original

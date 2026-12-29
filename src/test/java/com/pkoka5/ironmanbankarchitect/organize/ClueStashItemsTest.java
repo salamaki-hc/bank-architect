@@ -36,7 +36,7 @@ public class ClueStashItemsTest
 	{
 		String unknown = ClueStashItems.note(RUNE_PLATELEGS, 3, id -> true, null);
 		assertTrue(unknown, unknown.startsWith("Clues: used by 2 STASH units ("));
-		assertTrue(unknown, unknown.contains("Open a STASH chart once"));
+		assertTrue(unknown, unknown.contains("Turn on the STASH Tracker plugin"));
 		assertFalse(unknown, unknown.contains("keep"));
 	}
 
@@ -56,6 +56,14 @@ public class ClueStashItemsTest
 		assertEquals("", note(995, 1));
 		assertEquals("", note(1139, 3));
 		assertEquals(119, ClueStashItems.unitIds().size());
+	}
+
+	@Test public void filledUnitsComeFromTheTrackersSavedLists()
+	{
+		assertNull("Nothing saved is not the same as nothing filled", ClueStashItems.filledUnits(null, null));
+		assertEquals(Collections.emptySet(), ClueStashItems.filledUnits("LIMESTONE_MINE", null));
+		assertEquals(new HashSet<>(Arrays.asList(28965, 55403)),
+			ClueStashItems.filledUnits("", "AL_KHARID_SCORPION_MINE,TWILIGHT_TEMPLE_MINE,A_FUTURE_UNIT"));
 	}
 
 	private static String note(int id, int quantity, Integer... filled)
