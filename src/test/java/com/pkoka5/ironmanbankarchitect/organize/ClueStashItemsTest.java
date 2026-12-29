@@ -75,6 +75,12 @@ public class ClueStashItemsTest
 		assertEquals("Unknown units", "", ClueStashItems.shortNote(RUNE_PLATELEGS, id -> true, null));
 	}
 
+	@Test public void aSlotWithoutAnItemHasNoNotes()
+	{
+		// The bank briefly reports item -1 for a slot while it is redrawn after a withdrawal.
+		assertEquals("", ClueStashItems.shortNote(-1, id -> false, Collections.emptySet()));
+	}
+
 	private static String hover(int id, Integer... filled)
 	{
 		return ClueStashItems.shortNote(id, owned -> owned == id, new HashSet<>(Arrays.asList(filled)));

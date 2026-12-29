@@ -114,7 +114,7 @@ public final class ClueStashItems
 		private boolean reserves(int itemId, IntPredicate inBank)
 		{
 			return items.stream().anyMatch(alternatives -> Arrays.stream(alternatives)
-				.filter(id -> id == itemId || inBank.test(id)).findFirst().orElse(-1) == itemId);
+				.filter(id -> id == itemId || inBank.test(id)).limit(1).anyMatch(id -> id == itemId));
 		}
 	}
 }
