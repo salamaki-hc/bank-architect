@@ -103,6 +103,25 @@ public class TeleportItemSorterTest
 	}
 
 	@Test
+	public void rechargeableAmuletsSortWithReusableDevicesBeforeChargedJewellery()
+	{
+		List<BankPreviewItem> sorted = TeleportItemSorter.sort(Arrays.asList(
+			item(11980, "Ring of wealth (5)", ItemCategory.TELEPORT, "teleport"),
+			item(32399, "Sailors' amulet", ItemCategory.TELEPORT, "teleport"),
+			item(21166, "Burning amulet(5)", ItemCategory.TELEPORT, "teleport"),
+			item(30638, "Giantsoul amulet", ItemCategory.TELEPORT, "teleport"),
+			item(30637, "Giantsoul amulet (uncharged)", ItemCategory.TELEPORT, "teleport"),
+			item(13393, "Xeric's talisman", ItemCategory.TELEPORT, "teleport"),
+			item(4251, "Ectophial", ItemCategory.TELEPORT, "teleport")
+		));
+
+		assertEquals(Arrays.asList(
+			"Ectophial", "Giantsoul amulet", "Giantsoul amulet (uncharged)",
+			"Sailors' amulet", "Xeric's talisman",
+			"Burning amulet(5)", "Ring of wealth (5)"), names(sorted));
+	}
+
+	@Test
 	public void groupsActualTabletColoursAndKeepsEachColourAlphabetical()
 	{
 		List<BankPreviewItem> input = Arrays.asList(
