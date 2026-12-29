@@ -32,6 +32,7 @@ unavailable, the incomplete section uses the remaining half-row. The bank stays 
 
 Taking out gear while leaving its placeholders preserves established Gear/Alch
 placement during the same RuneLite session, including when new items are deposited.
+Taking out or returning part of a stack preserves its Alch placement the same way.
 Reviewed Alch stock keeps its destination when it becomes a placeholder, including
 after restarting. Known tool, staff, Mystic-colour and slash-weapon replacements
 also accept bank placeholders; reviewed armour accepts a higher exact tier of the

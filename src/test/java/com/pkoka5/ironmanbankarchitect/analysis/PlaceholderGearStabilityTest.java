@@ -364,22 +364,62 @@ public class PlaceholderGearStabilityTest
 	}
 
 	@Test
-	public void reducingBulkStockToOneCopyDoesNotRetainItsOldAlchDecision()
+	public void withdrawingPartOfASpareStackKeepsTheRestInAlch()
 	{
-		int stock = 900001;
-		ItemCatalog plainGear = id -> Optional.of(new CatalogItem(id, "Stock " + id,
-			ItemCategory.GEAR, "body", Collections.emptySet(), null));
-		Session session = new Session(preset, Runnable::run, plainGear);
-		session.highAlchValue = 2000;
-		BankSnapshot bulk = new BankSnapshot(Arrays.asList(new BankItemSnapshot(stock, 8, 0),
-			new BankItemSnapshot(BANDOS_BODY, 1, 1), new BankItemSnapshot(BANDOS_LEGS, 0, 2, true)));
-		assertTag(session.analyze(bulk), stock, "alch");
-		BankSnapshot one = new BankSnapshot(Arrays.asList(new BankItemSnapshot(stock, 1, 0),
-			new BankItemSnapshot(BANDOS_BODY, 1, 1), new BankItemSnapshot(BANDOS_LEGS, 0, 2, true),
-			new BankItemSnapshot(ANCHOR, 1, 3)));
-		BankOrganizationPreview reduced = session.analyze(one);
-		assertTag(reduced, stock, "gear");
-		assertEquals(1, item(reduced, stock).getQuantity());
+		Session session = new Session(preset);
+		Map<Integer, List<Integer>> established = tabIds(session.analyze(stockBank(8, 8)));
+		// No placeholder anywhere: part of each stack is out, then more, then it comes back in steps.
+		for (int[] left : new int[][] {{3, 8}, {1, 1}, {1, 1}, {2, 1}, {5, 3}, {8, 8}})
+		{
+			BankOrganizationPreview preview = session.analyze(stockBank(left[0], left[1]));
+			assertTag(preview, STOCK_BODY, "alch");
+			assertTag(preview, STOCK_LEGS, "alch");
+			assertEquals(established, tabIds(preview));
+			assertPhysicalContents(stockBank(left[0], left[1]), preview);
+		}
+	}
+
+	@Test
+	public void returningPartOfAFullyWithdrawnStackKeepsItInAlch()
+	{
+		Session session = new Session(preset);
+		establishMemory(session);
+		assertTag(session.analyze(memoryBank(true)), STOCK_BODY, "alch");
+		BankOrganizationPreview returned = session.analyze(stockBank(1, 2));
+		assertTag(returned, STOCK_BODY, "alch");
+		assertTag(returned, STOCK_LEGS, "alch");
+	}
+
+	@Test
+	public void depositingAnotherItemWhilePartOfTheStackIsOutKeepsItInAlch()
+	{
+		Session session = new Session(preset);
+		establishMemory(session);
+		List<BankItemSnapshot> entries = new ArrayList<>(stockBank(1, 1).getPhysicalItems());
+		entries.add(new BankItemSnapshot(ANCHOR, 1, entries.size()));
+		BankOrganizationPreview preview = session.analyze(new BankSnapshot(entries));
+		assertTag(preview, STOCK_BODY, "alch");
+		assertTag(preview, STOCK_LEGS, "alch");
+	}
+
+	@Test
+	public void losingTheBetterGearAfterAPartialWithdrawalRestoresNormalClassification()
+	{
+		Session session = new Session(preset);
+		establishMemory(session);
+		session.analyze(stockBank(1, 1));
+		BankOrganizationPreview released = session.analyze(new BankSnapshot(Arrays.asList(
+			new BankItemSnapshot(STOCK_BODY, 1, 0), new BankItemSnapshot(STOCK_LEGS, 1, 1))));
+		assertTag(released, STOCK_BODY, "gear");
+		assertTag(released, STOCK_LEGS, "gear");
+	}
+
+	@Test
+	public void aSingleUnreviewedCopyWithNoAlchHistoryStaysInGear()
+	{
+		BankOrganizationPreview preview = new Session(preset).analyze(stockBank(1, 1));
+		assertTag(preview, STOCK_BODY, "gear");
+		assertTag(preview, STOCK_LEGS, "gear");
 	}
 
 	@Test
@@ -434,6 +474,14 @@ public class PlaceholderGearStabilityTest
 	{
 		return new BankSnapshot(Arrays.asList(new BankItemSnapshot(STOCK_BODY, withdrawn ? 0 : 8, 0, withdrawn),
 			new BankItemSnapshot(STOCK_LEGS, withdrawn ? 0 : 8, 1, withdrawn),
+			new BankItemSnapshot(UNTIERED_BODY, 1, 2),
+			new BankItemSnapshot(UNTIERED_LEGS, 1, 3)));
+	}
+
+	private static BankSnapshot stockBank(int bodies, int legs)
+	{
+		return new BankSnapshot(Arrays.asList(new BankItemSnapshot(STOCK_BODY, bodies, 0),
+			new BankItemSnapshot(STOCK_LEGS, legs, 1),
 			new BankItemSnapshot(UNTIERED_BODY, 1, 2),
 			new BankItemSnapshot(UNTIERED_LEGS, 1, 3)));
 	}

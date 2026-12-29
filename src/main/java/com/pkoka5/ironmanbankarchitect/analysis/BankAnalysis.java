@@ -120,14 +120,16 @@ public final class BankAnalysis implements AutoCloseable
 		}
 	}
 
+	/**
+	 * Alch decisions from the last analysis, kept while the same items remain in the bank.
+	 * Quantity is not compared: taking part of a stack out, or putting it back, does not
+	 * change what the item is for, so the rest must not be sent back to Gear.
+	 */
 	private synchronized CategoryOverrideSource retainedCategories(BankAnalysisRequest request)
 	{
 		Map<Integer, String> retained = new HashMap<>(request.sameLayoutContext(successfulRequest, bankPreset)
-			&& request.bankSnapshot().getItems().stream().anyMatch(item -> item.isPlaceholder())
 			? establishedAlch : Collections.emptyMap());
-		retained.keySet().removeIf(id -> BankOrganizationPreviewBuilder.needsScurriusMace(id, request.bankSnapshot())
-			|| request.bankSnapshot().getTotalQuantity(id) > 0
-			&& request.bankSnapshot().getTotalQuantity(id) != successfulRequest.bankSnapshot().getTotalQuantity(id));
+		retained.keySet().removeIf(id -> BankOrganizationPreviewBuilder.needsScurriusMace(id, request.bankSnapshot()));
 		return new CategoryOverrideSource()
 		{
 			@Override public Optional<String> categoryKeyFor(int id)
