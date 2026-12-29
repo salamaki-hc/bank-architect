@@ -1099,7 +1099,7 @@
 1098	Studded Chaps	GEAR	legs	
 1099	Green d'hide chaps	GEAR	legs	
 1100	Dragonhide Chaps	GEAR	legs	
-1101	Iron chainbody	GEAR	body	clue-required
+1101	Iron chainbody	GEAR	body	clue-required,quest-use
 1102	Iron Chainbody	GEAR	body	
 1103	Bronze chainbody	GEAR	body	clue-required
 1104	Bronze Chainbody	GEAR	body	
@@ -1109,7 +1109,7 @@
 1108	Black Chainbody	GEAR	body	
 1109	Mithril chainbody	GEAR	body	
 1110	Mithril Chainbody	GEAR	body	
-1111	Adamant chainbody	GEAR	body	
+1111	Adamant chainbody	GEAR	body	quest-use
 1112	Adamant Chainbody	GEAR	body	
 1113	Rune chainbody	GEAR	body	
 1114	Rune Chainbody	GEAR	body	
@@ -1137,7 +1137,7 @@
 1136	Dragonhide Body	GEAR	gear	
 1137	Iron med helm	GEAR	head	clue-required
 1138	Iron Med Helm	GEAR	head	
-1139	Bronze med helm	GEAR	head	
+1139	Bronze med helm	GEAR	head	quest-use
 1140	Bronze Med Helm	GEAR	head	
 1141	Steel med helm	GEAR	head	clue-required
 1142	Steel Med Helm	GEAR	head	

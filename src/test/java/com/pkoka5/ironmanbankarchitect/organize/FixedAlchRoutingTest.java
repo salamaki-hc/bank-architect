@@ -39,6 +39,7 @@ public class FixedAlchRoutingTest
 {
 	private static final int STOCK = 990001;
 	private static final int UPGRADE = 990002;
+	private static final int BACKUP = 990003;
 	private static final ItemValueSource VALUES = id -> 39000;
 	private static final ItemCatalog CATALOG = id -> Optional.of(CompositeItemCatalog.DEFAULT.findById(id)
 		.orElseGet(() -> new CatalogItem(id, "Synthetic gear " + id, ItemCategory.GEAR,
@@ -114,10 +115,11 @@ public class FixedAlchRoutingTest
 		assertTag(build(pair(1121, 25, 11832, 1), stats, fixed()), 1121, "alch");
 	}
 
-	@Test public void fixedModeDoesNotUseFlexibleBulkFallbackOutsideTheExactList()
+	@Test public void fixedModeDoesNotUseFlexibleStatComparisonsOutsideTheExactList()
 	{
-		BankSnapshot bank = pair(STOCK, 25, UPGRADE, 1);
+		BankSnapshot bank = bank(entry(STOCK, 25, 0), entry(UPGRADE, 1, 1), entry(BACKUP, 1, 2));
 		Map<Integer, GearStats> stats = meleePair(STOCK, UPGRADE, GearSlot.BODY);
+		stats.put(BACKUP, melee(GearSlot.BODY, 20));
 		assertFalse(fixedIds().contains(STOCK));
 		assertTag(build(bank, stats, flexible()), STOCK, "alch");
 		assertTag(build(bank, stats, fixed()), STOCK, "gear");
@@ -344,10 +346,12 @@ public class FixedAlchRoutingTest
 		}
 	}
 
-	@Test public void modeSwitchesInvalidateWarmRetainedDecisionsForMembersAndNonmembers()
+	@Test public void modeSwitchesReevaluateMembersAndNonmembers()
 	{
-		BankSnapshot bank = bank(entry(1121, 1, 0), entry(STOCK, 25, 1), entry(UPGRADE, 1, 2), entry(995, 0, 3));
-		Session session = new Session(meleePair(STOCK, UPGRADE, GearSlot.BODY));
+		BankSnapshot bank = bank(entry(1121, 1, 0), entry(STOCK, 25, 1), entry(UPGRADE, 1, 2), entry(BACKUP, 1, 3));
+		Map<Integer, GearStats> stats = meleePair(STOCK, UPGRADE, GearSlot.BODY);
+		stats.put(BACKUP, melee(GearSlot.BODY, 20));
+		Session session = new Session(stats);
 		for (BankLayoutOptions options : Arrays.asList(fixed(), flexible(), fixed(), flexible()))
 		{
 			BankOrganizationPreview preview = session.analyze(bank, options);

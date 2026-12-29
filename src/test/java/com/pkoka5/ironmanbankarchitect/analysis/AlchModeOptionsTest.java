@@ -79,18 +79,6 @@ public class AlchModeOptionsTest
 		assertEquals(AlchMode.FLEXIBLE, BankLayoutOptions.defaultFor(preset).alchMode());
 	}
 
-	@Test public void policyChangeInvalidatesTheRetainedAnalysisContextInBothDirections()
-	{
-		BankLayoutOptions flexible = BankLayoutOptions.defaultFor(preset);
-		BankLayoutOptions fixed = flexible.withAlchMode(AlchMode.FIXED);
-		BankAnalysisRequest before = request(flexible);
-		BankAnalysisRequest after = request(fixed);
-		assertTrue(request(flexible.withAlchMode(AlchMode.FLEXIBLE)).sameLayoutContext(before, preset));
-		assertFalse("Fixed must recompute classifications retained by Flexible", after.sameLayoutContext(before, preset));
-		assertFalse("Flexible must recompute classifications retained by Fixed", before.sameLayoutContext(after, preset));
-		assertTrue(request(fixed.withBlockArrangements(BlockArrangements.EMPTY)).sameLayoutContext(after, preset));
-	}
-
 	@Test public void gatheringOffAndPolicyAreIndependentPartsOfOptionsEquality()
 	{
 		BankLayoutOptions offFlexible = new BankLayoutOptions(true, true, false);
@@ -99,14 +87,5 @@ public class AlchModeOptionsTest
 		assertFalse(offFixed.alchPile());
 		assertNotEquals("Remember the chosen policy even while gathering is off", offFlexible, offFixed);
 		assertEquals(offFlexible, offFixed.withAlchMode(AlchMode.FLEXIBLE));
-		assertFalse(request(offFixed).sameLayoutContext(request(offFlexible), preset));
-	}
-
-	private BankAnalysisRequest request(BankLayoutOptions options)
-	{
-		BankSnapshot snapshot = new BankSnapshot(Arrays.asList(
-			new BankItemSnapshot(1127, 3, 0), new BankItemSnapshot(11832, 0, 1, true)));
-		return new BankAnalysisRequest(snapshot, Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap(),
-			BankLayoutPlan.defaultFor(preset), options, preset);
 	}
 }

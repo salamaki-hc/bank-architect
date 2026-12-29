@@ -10,6 +10,7 @@ import com.pkoka5.ironmanbankarchitect.catalog.CatalogItem;
 import com.pkoka5.ironmanbankarchitect.catalog.CompositeItemCatalog;
 import com.pkoka5.ironmanbankarchitect.catalog.ItemCatalog;
 import com.pkoka5.ironmanbankarchitect.catalog.ItemCategory;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -169,23 +170,42 @@ public class AlchCandidateRoutingTest
 	}
 
 	@Test
-	public void singleCopyOutclassedGearNeverBecomesAnAlchCandidate()
+	public void outclassedGearHasTheSameDestinationForAnyQuantity()
 	{
 		Map<Integer, GearStats> stats = new LinkedHashMap<>();
 		stats.put(1, meleeBody(300));
 		stats.put(2, meleeBody(200));
 		stats.put(3, meleeBody(100));
 
-		BankOrganizationPreview preview = PreviewFixtureBuilder.build(new BankSnapshot(Arrays.asList(
-			new BankItemSnapshot(1, 1, 0),
-			new BankItemSnapshot(2, 1, 1),
-			new BankItemSnapshot(3, 1, 2)
-		)), GEAR_CATALOG, preset,
-			itemId -> Optional.ofNullable(stats.get(itemId)),
-			itemId -> 39000);
+		for (int quantity : new int[] {0, 1, 2, 8, 820})
+		{
+			BankOrganizationPreview preview = PreviewFixtureBuilder.build(new BankSnapshot(Arrays.asList(
+				new BankItemSnapshot(1, 1, 0),
+				new BankItemSnapshot(2, 1, 1),
+				new BankItemSnapshot(3, quantity, 2, quantity == 0)
+			)), GEAR_CATALOG, preset,
+				itemId -> Optional.ofNullable(stats.get(itemId)),
+				itemId -> 39000);
 
-		assertEquals(3, categoryByKey(preview, "combat-gear").getItemCount());
-		assertEquals(0, categoryByKey(preview, "slayer-boss-loot").getItemCount());
+			assertEquals(2, categoryByKey(preview, "combat-gear").getItemCount());
+			assertEquals(1, categoryByKey(preview, "slayer-boss-loot").getItemCount());
+		}
+	}
+
+	@Test
+	public void rareRankedGearIsNeverAlchedMerelyBecauseTwoBetterItemsAreOwned()
+	{
+		int armadylHelmet = 11826;
+		assertTrue(PrimaryGearSelector.ranked(armadylHelmet));
+		assertFalse(IronmanAlchCandidateCatalog.contains(armadylHelmet));
+		for (int quantity : new int[] {1, 5})
+		{
+			BankOrganizationPreview preview = PreviewFixtureBuilder.build(new BankSnapshot(Arrays.asList(
+				new BankItemSnapshot(1, 1, 0), new BankItemSnapshot(2, 1, 1),
+				new BankItemSnapshot(armadylHelmet, quantity, 2))), GEAR_CATALOG, preset,
+				itemId -> Optional.of(meleeBody(itemId == 1 ? 300 : itemId == 2 ? 200 : 100)), itemId -> 39000);
+			assertEquals(3, categoryByKey(preview, "combat-gear").getItemCount());
+		}
 	}
 
 	@Test
@@ -256,10 +276,8 @@ public class AlchCandidateRoutingTest
 	}
 
 	@Test
-	public void bulkStockWearablesMoveToAlchEvenBelowValueThreshold()
+	public void aLargeStackAloneDoesNotMakeCheapWearablesAlchStock()
 	{
-		// 820 mithril platebodies are smithing stock, not gear, even though
-		// their alch value sits below the normal threshold.
 		Map<Integer, GearStats> stats = new LinkedHashMap<>();
 		stats.put(26384, meleeBody(300));
 		stats.put(ItemID.MITHRIL_PLATEBODY, meleeBody(100));
@@ -271,27 +289,24 @@ public class AlchCandidateRoutingTest
 			itemId -> Optional.ofNullable(stats.get(itemId)),
 			itemId -> 1560);
 
-		assertEquals(1, categoryByKey(preview, "combat-gear").getItemCount());
-		assertEquals(1, categoryByKey(preview, "slayer-boss-loot").getItemCount());
-		assertEquals("Mithril platebody", categoryByKey(preview, "slayer-boss-loot").getItems().get(0).getDisplayName());
+		assertEquals(2, categoryByKey(preview, "combat-gear").getItemCount());
 	}
 
 	@Test
-	public void unreviewedWearablesUseTheSameConservativeBulkThresholds()
+	public void unreviewedWearablesNeedAlchValueAndTwoBetterItemsWhateverTheQuantity()
 	{
-		for (int quantity : new int[] {7, 8})
-		{
-			for (int value : new int[] {999, 1000})
-			{
-				BankOrganizationPreview preview = PreviewFixtureBuilder.build(new BankSnapshot(Arrays.asList(
-					new BankItemSnapshot(99001, 1, 0), new BankItemSnapshot(99003, quantity, 1))),
-					GEAR_CATALOG, preset, itemId -> Optional.of(meleeBody(itemId == 99001 ? 300 : 100)),
-					itemId -> value);
-				boolean alch = quantity == 8 && value == 1000;
-				assertEquals(alch ? 1 : 0, categoryByKey(preview, "slayer-boss-loot").getItemCount());
-				assertEquals(alch ? 1 : 2, categoryByKey(preview, "combat-gear").getItemCount());
-			}
-		}
+		for (int quantity : new int[] {1, 8})
+			for (int value : new int[] {4999, 5000})
+				for (boolean backup : new boolean[] {false, true})
+				{
+					List<BankItemSnapshot> entries = new ArrayList<>(Arrays.asList(
+						new BankItemSnapshot(99001, 1, 0), new BankItemSnapshot(99003, quantity, 1)));
+					if (backup) entries.add(new BankItemSnapshot(99002, 1, 2));
+					BankOrganizationPreview preview = PreviewFixtureBuilder.build(new BankSnapshot(entries),
+						GEAR_CATALOG, preset, itemId -> Optional.of(meleeBody(itemId == 99001 ? 300 : itemId == 99002 ? 200 : 100)),
+						itemId -> value);
+					assertEquals(backup && value == 5000 ? 1 : 0, categoryByKey(preview, "slayer-boss-loot").getItemCount());
+				}
 	}
 
 	@Test

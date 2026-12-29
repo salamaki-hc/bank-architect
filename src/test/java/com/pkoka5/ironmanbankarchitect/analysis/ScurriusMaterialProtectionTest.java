@@ -105,19 +105,11 @@ public class ScurriusMaterialProtectionTest
 		BankOrganizationPreview previous = session.analyze(before, Collections.emptyMap(), BlueprintItemOrders.EMPTY);
 		assertTag(previous, RUNE_MACE, "alch");
 		assertTag(previous, RUNE_SWORD, "alch");
-		BankAnalysisRequest priorRequest = session.request.get().orElseThrow(AssertionError::new);
 		List<BankItemSnapshot> depositedEntries = new ArrayList<>(bank(3, 1, -1).getItems());
 		for (int index = 0; index < depositedEntries.size(); index++)
 			if (depositedEntries.get(index).getItemId() == DRAGON_MACE)
 				depositedEntries.set(index, new BankItemSnapshot(DRAGON_MACE, 0, index, true));
 		BankSnapshot deposited = new BankSnapshot(depositedEntries);
-		BankAnalysisRequest current = request(deposited, Collections.emptyMap(), BlueprintItemOrders.EMPTY);
-		assertTrue("adding the ingredient preserves the old context and exercises retained categories",
-			current.sameLayoutContext(priorRequest, preset));
-		assertTrue("an unrelated bank placeholder keeps the automatic retention path active",
-			deposited.getItems().stream().anyMatch(entry -> entry.getItemId() == COINS && entry.isPlaceholder()));
-		assertEquals("the mace quantity did not invalidate its old decision", before.getTotalQuantity(RUNE_MACE),
-			deposited.getTotalQuantity(RUNE_MACE));
 		for (int reopen = 0; reopen < 3; reopen++)
 		{
 			BankOrganizationPreview preview = session.analyze(deposited, Collections.emptyMap(), BlueprintItemOrders.EMPTY);

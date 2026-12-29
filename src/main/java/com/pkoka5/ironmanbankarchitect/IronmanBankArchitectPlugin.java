@@ -94,6 +94,10 @@ public final class IronmanBankArchitectPlugin extends Plugin
 	private BankGuideOverlay guideOverlay;
 	private BankCategoryOverlay categoryOverlay;
 	private BankBlueprintOverlay blueprintOverlay;
+	private StashTracker stashTracker;
+	/** Items in the bank of the blueprint last asked about; only the Swing thread reads clue notes. */
+	private BankOrganizationPreview clueNoteBank;
+	private Set<Integer> clueNoteItems = Collections.emptySet();
 	private final Cache<String, AsyncBufferedImage> itemIcons = CacheBuilder.newBuilder().maximumSize(2048).build();
 	private final Cache<SpritePixels, BufferedImage> bankBackgrounds = CacheBuilder.newBuilder().maximumSize(16).build();
 	private final AtomicBoolean settingsRefreshQueued = new AtomicBoolean();
@@ -138,6 +142,8 @@ public final class IronmanBankArchitectPlugin extends Plugin
 
 		panel = new IronmanBankArchitectPanel(guideController, this::analyzeBank, this::renderItemIcon,
 			this::resetCategoryOverrides, bankLayoutModel());
+		stashTracker = new StashTracker(client, configManager);
+		panel.configureClueNotes(this::clueNote);
 		panel.configureReleaseNotice(config::lastSeenRelease, config::setLastSeenRelease);
 		BankBlueprintOverlay previewOverlay = blueprintOverlay;
 		panel.configureBankPreview(snapshot -> clientThread.invoke(() -> {
@@ -202,6 +208,9 @@ public final class IronmanBankArchitectPlugin extends Plugin
 		// down here. Closing bankAnalysis invalidates every queued callback.
 		guideController = null;
 		panel = null;
+		stashTracker = null;
+		clueNoteBank = null;
+		clueNoteItems = Collections.emptySet();
 		itemIcons.invalidateAll();
 		bankBackgrounds.invalidateAll();
 		analyzedBankContents = null;
@@ -270,6 +279,20 @@ public final class IronmanBankArchitectPlugin extends Plugin
 		if (blueprintOverlay != null && blueprintOverlay.isActive() && event.getParam1() >>> 16 == InterfaceID.BANKMAIN
 			&& !blueprintOverlay.isTabView(event))
 		{ event.consume(); blueprintOverlay.close(); }
+		if (stashTracker != null && !event.isConsumed()) stashTracker.onMenuOptionClicked(event);
+	}
+	@Subscribe public void onScriptPreFired(ScriptPreFired event)
+	{
+		if (stashTracker != null) stashTracker.onScriptPreFired(event);
+	}
+	@Subscribe public void onScriptPostFired(ScriptPostFired event)
+	{
+		StashTracker tracker = stashTracker;
+		if (tracker != null && tracker.isChartScript(event.getScriptId())) clientThread.invokeLater(tracker::readChart);
+	}
+	@Subscribe public void onChatMessage(ChatMessage event)
+	{
+		if (stashTracker != null) stashTracker.onChatMessage(event);
 	}
 	@Subscribe public void onWidgetClosed(WidgetClosed event)
 	{
@@ -341,7 +364,7 @@ public final class IronmanBankArchitectPlugin extends Plugin
 	@Subscribe
 	public void onProfileChanged(ProfileChanged event)
 	{
-		refreshSettings(true);
+		refreshSettings();
 	}
 
 	@Subscribe
@@ -361,19 +384,17 @@ public final class IronmanBankArchitectPlugin extends Plugin
 		if (IronmanBankArchitectConfig.GROUP.equals(event.getGroup())
 			&& !String.valueOf(event.getKey()).endsWith(".rememberedBlueprint")
 			&& !Arrays.asList("suggestNextMove", "showCategoryOverlay", "hideSortedHighlights",
-				"categoryOverlayOpacity", "lastSeenRelease").contains(event.getKey()))
-			refreshSettings(String.valueOf(event.getKey()).endsWith("activeLayoutProfile") || "bankPreset".equals(event.getKey()));
+				"categoryOverlayOpacity", "lastSeenRelease", StashTracker.FILLED_KEY).contains(event.getKey()))
+			refreshSettings();
 	}
 
-	private void refreshSettings() { refreshSettings(false); }
-
-	private void refreshSettings(boolean forgetHistory)
+	private void refreshSettings()
 	{
 		BankAnalysis analysis = bankAnalysis;
 		BankGuideController controller = guideController;
 		if (analysis == null || controller == null) return;
 		settingsRevision++;
-		analysis.invalidate(forgetHistory);
+		analysis.invalidate();
 		if (!settingsRefreshQueued.compareAndSet(false, true)) return;
 		clientThread.invokeLater(() -> {
 			if (bankAnalysis != analysis || guideController != controller) return;
@@ -1094,6 +1115,22 @@ public final class IronmanBankArchitectPlugin extends Plugin
 			equipment.getAmagic(), equipment.getArange(), equipment.getStr(), equipment.getRstr(),
 			equipment.getPrayer(), equipment.getDstab(), equipment.getDslash(), equipment.getDcrush(),
 			equipment.getDmagic(), equipment.getDrange(), magicDamageTenths, equipment.getAspeed()));
+	}
+
+	private String clueNote(BankPreviewItem item)
+	{
+		BankGuideController controller = guideController;
+		StashTracker tracker = stashTracker;
+		BankOrganizationPreview bank = controller == null ? null : controller.organizationPreview();
+		if (bank == null || tracker == null) return "";
+		if (bank != clueNoteBank)
+		{
+			clueNoteBank = bank;
+			clueNoteItems = new HashSet<>();
+			for (BankPreviewItem owned : bank.getPlannedItems())
+				if (owned.getQuantity() > 0) clueNoteItems.add(owned.getItemId());
+		}
+		return ClueStashItems.note(item.getItemId(), item.getQuantity(), clueNoteItems::contains, tracker.filled());
 	}
 
 	private void renderItemIcon(BankPreviewItem item, JLabel label)

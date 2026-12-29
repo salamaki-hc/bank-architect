@@ -174,20 +174,18 @@ public class ReviewedAlchWithdrawalStabilityTest
 	}
 
 	@Test
-	public void unreviewedStockStillNeedsQuantityAndConservativeBackupProof()
+	public void unreviewedStockNeedsConservativeBackupProofButNoMinimumQuantity()
 	{
 		Map<Integer, GearStats> stats = unknownStats();
-		for (int quantity : new int[] {1, 0})
-			assertTag(build(unknownBank(quantity, 1, 1), stats), UNKNOWN_STOCK, "gear");
-		assertTag(build(unknownBank(3, 1, 1), stats), UNKNOWN_STOCK, "alch");
-		assertTag(build(unknownBank(25, 0, 0), stats), UNKNOWN_STOCK, "alch");
-		assertTag(build(bank(entry(UNKNOWN_STOCK, 3, 0), entry(UNKNOWN_UPGRADE, 1, 1)), stats),
-			UNKNOWN_STOCK, "gear");
-		BankSnapshot bulk = bank(entry(UNKNOWN_STOCK, 8, 0), entry(UNKNOWN_UPGRADE, 1, 1));
-		assertTag(build(bulk, stats, id -> 1000, CategoryOverrideSource.NONE, defaults()), UNKNOWN_STOCK, "alch");
-		assertTag(build(bulk, stats, id -> 999, CategoryOverrideSource.NONE, defaults()), UNKNOWN_STOCK, "gear");
-		assertTag(build(unknownBank(3, 1, 1), stats, id -> 4999, CategoryOverrideSource.NONE, defaults()),
-			UNKNOWN_STOCK, "gear");
+		for (int quantity : new int[] {0, 1, 3, 25})
+		{
+			assertTag(build(unknownBank(quantity, 1, 1), stats), UNKNOWN_STOCK, "alch");
+			assertTag(build(unknownBank(quantity, 0, 0), stats), UNKNOWN_STOCK, "alch");
+			assertTag(build(bank(entry(UNKNOWN_STOCK, quantity, 0), entry(UNKNOWN_UPGRADE, 1, 1)), stats),
+				UNKNOWN_STOCK, "gear");
+			assertTag(build(unknownBank(quantity, 1, 1), stats, id -> 4999, CategoryOverrideSource.NONE, defaults()),
+				UNKNOWN_STOCK, "gear");
+		}
 	}
 
 	@Test

@@ -25,8 +25,6 @@ public final class BankAnalysis implements AutoCloseable
 
 	private long currentRequestGeneration;
 	private boolean closed;
-	private BankAnalysisRequest successfulRequest;
-	private Map<Integer, String> establishedAlch = Collections.emptyMap();
 
 	public BankAnalysis(Executor clientExecutor, Executor analysisExecutor,
 		Supplier<Optional<BankAnalysisRequest>> bankAnalysisRequest,
@@ -100,17 +98,13 @@ public final class BankAnalysis implements AutoCloseable
 			BankOrganizationPreview proposal = BankOrganizationPreviewBuilder.build(
 				analysisRequest.bankSnapshot(), itemCatalog, analysisRequest.presetOr(bankPreset),
 				analysisRequest::gearStats, analysisRequest::alchValue,
-				retainedCategories(analysisRequest), analysisRequest.layoutPlan(),
+				analysisRequest::categoryKey, analysisRequest.layoutPlan(),
 				analysisRequest.layoutOptions());
 			BankOrganizationPreview preview = AcceptedBlueprint.apply(analysisRequest.acceptedBlueprint(), analysisRequest.acceptanceContext(),
 				proposal, analysisRequest.layoutPlan());
 			synchronized (this)
 			{
 				if (!isLatestRequest(requestGeneration)) return;
-				successfulRequest = analysisRequest;
-				establishedAlch = new HashMap<>();
-				for (BankPreviewItem item : proposal.getPlannedItems())
-					if ("alch".equals(item.getLayoutTagKey())) establishedAlch.put(item.getItemId(), "alch");
 				publishAnalysisIfLatest(requestGeneration, BankAnalysisStatus.success(summary, preview, proposal));
 			}
 		}
@@ -118,26 +112,6 @@ public final class BankAnalysis implements AutoCloseable
 		{
 			publishFailure(requestGeneration, ex);
 		}
-	}
-
-	/**
-	 * Alch decisions from the last analysis, kept while the same items remain in the bank.
-	 * Quantity is not compared: taking part of a stack out, or putting it back, does not
-	 * change what the item is for, so the rest must not be sent back to Gear.
-	 */
-	private synchronized CategoryOverrideSource retainedCategories(BankAnalysisRequest request)
-	{
-		Map<Integer, String> retained = new HashMap<>(request.sameLayoutContext(successfulRequest, bankPreset)
-			? establishedAlch : Collections.emptyMap());
-		retained.keySet().removeIf(id -> BankOrganizationPreviewBuilder.needsScurriusMace(id, request.bankSnapshot()));
-		return new CategoryOverrideSource()
-		{
-			@Override public Optional<String> categoryKeyFor(int id)
-			{
-				return request.categoryKey(id).isPresent() ? request.categoryKey(id) : Optional.ofNullable(retained.get(id));
-			}
-			@Override public boolean isPersonalChoice(int id) { return request.categoryKey(id).isPresent(); }
-		};
 	}
 
 	private void publishFailure(long requestGeneration, RuntimeException failure)
@@ -166,22 +140,13 @@ public final class BankAnalysis implements AutoCloseable
 	public synchronized void close()
 	{
 		closed = true;
-		successfulRequest = null;
-		establishedAlch = Collections.emptyMap();
 		currentRequestGeneration++;
 	}
 
-	public void invalidate() { invalidate(true); }
-
-	/** Cancel stale work; compatible settings refreshes may retain their last successful evidence. */
-	public synchronized void invalidate(boolean forgetHistory)
+	/** Cancels stale work; the next request starts from the current bank and settings. */
+	public synchronized void invalidate()
 	{
 		if (closed) return;
-		if (forgetHistory)
-		{
-			successfulRequest = null;
-			establishedAlch = Collections.emptyMap();
-		}
 		currentRequestGeneration++;
 		statusPublisher.accept(BankAnalysisStatus.notStarted());
 	}

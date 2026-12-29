@@ -57,6 +57,7 @@ final class IronmanBankArchitectPanel extends PluginPanel
 	private static final int LAYOUT_NAME_WIDTH = 110;
 	/** Shown in the profile list while the working layout matches no saved one. */
 
+	private java.util.function.Function<BankPreviewItem, String> clueNotes = item -> "";
 	private final BankGuideController guideController;
 	private final BiConsumer<BankPreviewItem, JLabel> itemIconRenderer;
 	private final JButton toggleButton;
@@ -128,6 +129,8 @@ final class IronmanBankArchitectPanel extends PluginPanel
 	{
 		if (releaseNotice != null) releaseNotice.opened();
 	}
+
+	void configureClueNotes(java.util.function.Function<BankPreviewItem, String> notes) { clueNotes = notes; }
 
 	IronmanBankArchitectPanel(BankGuideController guideController, Runnable analyzeCallback,
 		BiConsumer<BankPreviewItem, JLabel> itemIconRenderer, Runnable resetOverridesCallback,
@@ -1652,7 +1655,14 @@ final class IronmanBankArchitectPanel extends PluginPanel
 
 	private JLabel itemCell(BankPreviewItem item)
 	{
-		JLabel label = new JLabel("", SwingConstants.CENTER);
+		JLabel label = new JLabel("", SwingConstants.CENTER)
+		{
+			/** Read on hover, so a STASH chart opened after this blueprint was drawn counts too. */
+			@Override public String getToolTipText(java.awt.event.MouseEvent event)
+			{
+				return item.isBlank() ? getToolTipText() : itemTooltip(item, clueNotes.apply(item));
+			}
+		};
 		label.setForeground(Color.WHITE);
 		label.setOpaque(true);
 		label.setBackground(BANK_PANEL);
@@ -1675,7 +1685,10 @@ final class IronmanBankArchitectPanel extends PluginPanel
 		return label;
 	}
 
-	static String itemTooltip(BankPreviewItem item)
+	static String itemTooltip(BankPreviewItem item) { return itemTooltip(item, ""); }
+
+	/** An exact STASH note replaces the generic clue reminder. */
+	static String itemTooltip(BankPreviewItem item, String clueNote)
 	{
 		String text = item.toCompactLabel();
 		if (!item.getPlacementReason().isEmpty()) text += "\nWhy here: " + item.getPlacementReason();
@@ -1687,7 +1700,8 @@ final class IronmanBankArchitectPanel extends PluginPanel
 			text += "\nStorage is optional; check access and capacity.";
 		if (item.hasTag("storage-option-poh-fancy-dress-box"))
 			text += "\nRequires a costume room and fancy dress box. UIM: store the full outfit before retrieving pieces.";
-		if (item.hasTag("clue-required"))
+		if (!clueNote.isEmpty()) text += "\n" + clueNote;
+		else if (item.hasTag("clue-required"))
 			text += "\nKeep for clues, or check the matching STASH unit and full set.";
 		if (item.hasTag("quest-use") || item.hasTag("quest-weapon"))
 			text += "\nCheck current and later quest uses before removing.";

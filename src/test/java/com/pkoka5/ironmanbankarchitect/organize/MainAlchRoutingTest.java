@@ -226,18 +226,19 @@ public class MainAlchRoutingTest
 	}
 
 	@Test
-	public void unreviewedBulkStockNeedsFullDominance()
+	public void unreviewedStockNeedsFullDominance()
 	{
 		int unreviewed = 99002;
 		Map<Integer, GearStats> stats = stats(unreviewed, melee(GearSlot.BODY, 0, 20));
 		stats.put(BANDOS_BODY, melee(GearSlot.BODY, 4, 100));
-		BankOrganizationPreview preview = build(bank(100, unreviewed, BANDOS_BODY), PLAIN_GEAR, stats);
+		stats.put(99004, melee(GearSlot.BODY, 5, 90));
+		BankOrganizationPreview preview = build(bank(100, unreviewed, BANDOS_BODY, 99004), PLAIN_GEAR, stats);
 		assertAt(preview, "alch", unreviewed);
 		assertAt(preview, "gear", BANDOS_BODY);
 		assertEquals(1, alchCount(preview));
 		stats.put(unreviewed, melee(GearSlot.BODY, 0, 200));
 		assertFalse(stats.get(BANDOS_BODY).dominates(stats.get(unreviewed)));
-		BankOrganizationPreview niche = build(bank(100, unreviewed, BANDOS_BODY), PLAIN_GEAR, stats);
+		BankOrganizationPreview niche = build(bank(100, unreviewed, BANDOS_BODY, 99004), PLAIN_GEAR, stats);
 		assertAt(niche, "gear", unreviewed, BANDOS_BODY);
 		assertEquals(0, alchCount(niche));
 	}

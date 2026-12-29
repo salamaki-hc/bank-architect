@@ -26,8 +26,8 @@ public class AlchFeedbackRoutingTest
 	private static final int NEITIZNOT_HELM = 10828;
 	private static final int TORVA_HELM = 26382;
 	private static final int BANDOS_BODY = 11832;
-	private static final int[] MED_HELMS = {1139, 1137, 1141, 1151, 1143, 1145, 1147, 1149};
-	private static final int[] CHAINBODIES = {1103, 1101, 1105, 1107, 1109, 1111, 1113, 3140};
+	private static final int[] MED_HELMS = {1137, 1141, 1151, 1143, 1145, 1147, 1149};
+	private static final int[] CHAINBODIES = {1103, 1105, 1107, 1109, 1113, 3140};
 	private static final int[] HERALDIC_HELMS = {10286, 10288, 10290, 10292, 10294};
 	private static final List<BankPreset> PRESETS = Arrays.asList(BankPresets.IRONMAN, BankPresets.MAIN);
 	private static final ItemValueSource VALUES = id -> 39000;
@@ -42,6 +42,23 @@ public class AlchFeedbackRoutingTest
 	public void ordinaryChainbodiesAreReviewedAndRouteToAlchWhenAnOwnedBodyReplacesThem()
 	{
 		assertUpgradedArmour(CHAINBODIES, GearSlot.BODY, BANDOS_BODY);
+	}
+
+	@Test
+	public void questGearStaysInGearWhateverBetterArmourIsOwned()
+	{
+		// Bronze med helm, Iron chainbody, Adamant chainbody.
+		for (BankPreset preset : PRESETS)
+			for (int id : new int[] {1139, 1101, 1111})
+				for (int quantity : new int[] {1, 25})
+				{
+					GearSlot slot = id == 1139 ? GearSlot.HEAD : GearSlot.BODY;
+					int upgrade = id == 1139 ? NEITIZNOT_HELM : BANDOS_BODY;
+					Map<Integer, GearStats> stats = stats(id, armour(slot, 0, 10));
+					stats.put(upgrade, armour(slot, 6, 100));
+					assertTrue(CompositeItemCatalog.DEFAULT.describeOrUnknown(id).hasTag("quest-use"));
+					assertTag(build(preset, bank(quantity, id, upgrade), stats), id, "gear");
+				}
 	}
 
 	@Test
@@ -152,7 +169,7 @@ public class AlchFeedbackRoutingTest
 	{
 		for (BankPreset preset : PRESETS)
 		{
-			for (int candidate : new int[] {1103, 1101, 1137, 1141})
+			for (int candidate : new int[] {1103, 1137, 1141})
 			{
 				assertTrue(CompositeItemCatalog.DEFAULT.describeOrUnknown(candidate).hasTag("clue-required"));
 				boolean helmet = candidate == 1137 || candidate == 1141;

@@ -2,6 +2,7 @@ package com.pkoka5.ironmanbankarchitect.organize;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNotNull;
 
 import java.io.BufferedReader;
@@ -27,6 +28,10 @@ public class AlchCatalogCompatibilityTest
 	{
 		Set<Integer> expected = ids("CANDIDATE");
 		assertEquals(100, expected.size());
+		// Rock-shell plate was reviewed later; it still needs a full stat replacement.
+		expected = new java.util.HashSet<>(expected);
+		expected.add(6129);
+		assertTrue(IronmanAlchCandidateCatalog.requiresDominance(6129));
 		int lastId = limit();
 		for (int id = 0; id <= lastId; id++)
 			assertEquals("Candidate membership for " + id, expected.contains(id),

@@ -16,13 +16,6 @@ public final class BankOrganizationPreviewBuilder
 	// same style and slot are owned (best + one backup stay in combat gear).
 	private static final int OUTCLASSED_BY_COUNT = 2;
 	private static final int ALCH_VALUE_THRESHOLD = 5000;
-	// Bulk smithing output can still be worth processing below the normal
-	// threshold, but very cheap utility clothing (for example Monk's robes)
-	// must never move merely because the player owns a stack.
-	private static final int BULK_STOCK_MIN_ALCH_VALUE = 1000;
-	// Owning this many copies of one wearable marks it as production stock
-	// (smithing/crafting output), not a gear option the player switches to.
-	private static final int BULK_STOCK_QUANTITY = 8;
 	private static final String ALCH_CATEGORY_KEY = "slayer-boss-loot";
 
 	private BankOrganizationPreviewBuilder()
@@ -203,10 +196,9 @@ public final class BankOrganizationPreviewBuilder
 						alchExplanation = "Fixed Alch list.";
 				}
 				else if (!needsScurriusMace(bankItem.getItemId(), snapshot)
-					&& (!bankItem.isPlaceholder() || IronmanAlchCandidateCatalog.contains(bankItem.getItemId()))
 					&& sourceItem.getCategory() != ItemCategory.UNKNOWN
 					&& sourceItem.getCategory() != ItemCategory.UNCATEGORIZED)
-					alchExplanation = alchReason(preset, category, catalogItem, bankItem.getQuantity(),
+					alchExplanation = alchReason(preset, category, catalogItem,
 						gearStats, itemValues, gearByKey, recorded, realOwned, choices, catalog);
 			}
 			boolean alchCandidate = alchExplanation != null;
@@ -248,7 +240,7 @@ public final class BankOrganizationPreviewBuilder
 			if (pinnedTag != null)
 			{
 				category = preset.getCategory(pinnedTag.getCategoryKey());
-				reason = overrides.isPersonalChoice(catalogItem.getItemId()) ? "Your category choice." : "Preserved previous Alch decision.";
+				reason = "Your category choice.";
 			}
 			else
 			{
@@ -258,7 +250,7 @@ public final class BankOrganizationPreviewBuilder
 				{
 					category = overridden;
 					alchCandidate = false;
-					reason = overrides.isPersonalChoice(catalogItem.getItemId()) ? "Your category choice." : "Preserved previous Alch decision.";
+					reason = "Your category choice.";
 				}
 			}
 			MutableCategoryPreview preview;
@@ -558,12 +550,13 @@ public final class BankOrganizationPreviewBuilder
 	/** Shared Main/Ironman policy: reviewed stock and exact replacement roles include placeholders.
 	 * A placeholder is a withdrawn item, not a lost one, so better gear counts while it is
 	 * out of the bank; otherwise equipping it would send the stock back to Gear and back again.
-	 * Unreviewed stock retains its quantity and value requirements.
+	 * How many copies are left never matters: one outclassed piece is as replaceable as ten,
+	 * and a partly withdrawn stack must not change places.
 	 * Removing the recorded replacement restores normal classification.
-	 * Unknown stock needs full dominance and the conservative value/backup rules.
+	 * Unreviewed stock needs full dominance, alch value and two better backups.
 	 * A weighted score alone cannot prove replacement. The exact Dragon halberd
 	 * exception is an explicit owner choice, still subject to the option and overrides. */
-	private static String alchReason(BankPreset preset, BankCategory category, CatalogItem catalogItem, int quantity,
+	private static String alchReason(BankPreset preset, BankCategory category, CatalogItem catalogItem,
 		GearStatsSource gearStats, ItemValueSource itemValues, Map<String, List<BankGear>> gearByKey,
 		Set<Integer> recorded, Set<Integer> realOwned, Map<Integer, String> choices, ItemCatalog catalog)
 	{
@@ -574,7 +567,10 @@ public final class BankOrganizationPreviewBuilder
 			return itemValues.highAlchValue(catalogItem.getItemId()) > 0
 				? "Flexible Alch: reviewed Dragon halberd rule." : null;
 		boolean reviewedAlchable = IronmanAlchCandidateCatalog.contains(catalogItem.getItemId());
-		if (!reviewedAlchable && !GearSetSemanticRuleSet.weaponRole(catalogItem.getItemId()).isEmpty()) return null;
+		// Gear this plugin ranks for primary setups can be rare or carry a set effect that stats
+		// miss, for example an Armadyl helmet beside Masori. Only an explicit review may alch it.
+		if (!reviewedAlchable && (!GearSetSemanticRuleSet.weaponRole(catalogItem.getItemId()).isEmpty()
+			|| PrimaryGearSelector.ranked(catalogItem.getItemId()))) return null;
 		if (catalogItem.getTags().stream().anyMatch(tag -> !reviewedAlchable || !"clue-required".equals(tag))
 			|| WikiItemLists.INSTANCE.isSpecialAttackWeapon(catalogItem.getDisplayName()))
 		{
@@ -583,7 +579,7 @@ public final class BankOrganizationPreviewBuilder
 			return null;
 		}
 		int highAlchValue = itemValues.highAlchValue(catalogItem.getItemId());
-		if (highAlchValue <= 0 || (quantity <= 1 && !reviewedAlchable))
+		if (highAlchValue <= 0)
 		{
 			return null;
 		}
@@ -623,7 +619,7 @@ public final class BankOrganizationPreviewBuilder
 			return null;
 		}
 
-		int ownScore = GearItemSorter.score(new BankPreviewItem(catalogItem, quantity), gearStats);
+		int ownScore = GearItemSorter.score(new BankPreviewItem(catalogItem, 1), gearStats);
 		int strictlyBetter = 0;
 		int statReplacement = 0;
 		for (BankGear candidate : gear)
@@ -637,19 +633,9 @@ public final class BankOrganizationPreviewBuilder
 				statReplacement = candidate.itemId;
 			}
 		}
-		// Keep weapons and ammo: large quantities can be consumable supplies.
-		GearSlot slot = stats.get().getSlot();
-		// Quantity alone cannot prove unknown niche gear is replaceable.
-		if (quantity >= BULK_STOCK_QUANTITY && slot != GearSlot.WEAPON && slot != GearSlot.AMMO
-			&& highAlchValue >= BULK_STOCK_MIN_ALCH_VALUE && strictlyBetter >= 1 && statReplacement > 0)
-		{
-			return replacementReason("bulk stock; all compared stats covered", statReplacement, catalog, realOwned)
-				+ " Higher-scoring bank entries: " + strictlyBetter + ".";
-		}
-
 		return highAlchValue >= ALCH_VALUE_THRESHOLD
 			&& strictlyBetter >= OUTCLASSED_BY_COUNT && statReplacement > 0
-			? replacementReason("spare gear; all compared stats covered", statReplacement, catalog, realOwned)
+			? replacementReason("outclassed gear; all compared stats covered", statReplacement, catalog, realOwned)
 				+ " Higher-scoring bank entries: " + strictlyBetter + "." : null;
 	}
 

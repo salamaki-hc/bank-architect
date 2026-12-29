@@ -118,13 +118,13 @@ public class AlchPlacementExplanationTest
 		assertTrue(item(preview, 1127).getPlacementReason().contains("all compared stats covered"));
 	}
 
-	@Test public void unreviewedBulkAndSpareReasonsSeparateTheDominatorFromTheHigherScoreCount()
+	@Test public void outclassedReasonSeparatesTheDominatorFromTheHigherScoreCount()
 	{
 		Map<Integer, GearStats> stats = stockStats();
 		assertTrue(stats.get(DOMINATOR).dominates(stats.get(STOCK)));
 		assertFalse(stats.get(SCORE_ONLY).dominates(stats.get(STOCK)));
 		assertTrue(stats.get(SCORE_ONLY).score() > stats.get(DOMINATOR).score());
-		for (int quantity : new int[] {3, 8})
+		for (int quantity : new int[] {1, 8})
 		{
 			BankOrganizationPreview preview = build(bank(entry(STOCK, quantity, 0), entry(SCORE_ONLY, 1, 1),
 				entry(DOMINATOR, 1, 2)), stats);
@@ -132,17 +132,17 @@ public class AlchPlacementExplanationTest
 			String reason = item(preview, STOCK).getPlacementReason();
 			assertTrue(reason, reason.contains("all compared stats covered"));
 			assertTrue(reason, reason.contains("Higher-scoring bank entries: 2."));
-			assertTrue(reason, reason.contains(quantity == 8 ? "bulk stock" : "spare gear"));
+			assertTrue(reason, reason.contains("outclassed gear"));
 			assertFalse("Highest score alone is not the covering witness", reason.contains(name(SCORE_ONLY)));
 		}
 	}
 
-	@Test public void unreviewedStockStillRequiresQuantityAndBackupEvidence()
+	@Test public void unreviewedStockStillRequiresBackupEvidence()
 	{
 		Map<Integer, GearStats> stats = stockStats();
 		for (BankSnapshot bank : Arrays.asList(
 			bank(entry(STOCK, 3, 0), entry(DOMINATOR, 1, 1)),
-			bank(entry(STOCK, 1, 0), entry(SCORE_ONLY, 1, 1), entry(DOMINATOR, 1, 2))))
+			bank(entry(STOCK, 25, 0), entry(DOMINATOR, 1, 1))))
 		{
 			BankPreviewItem kept = item(build(bank, stats), STOCK);
 			assertEquals("gear", kept.getLayoutTagKey());
@@ -200,18 +200,6 @@ public class AlchPlacementExplanationTest
 			defaults().withItemOrders(orders));
 		assertEquals("tools", item(saved, 1359).getLayoutTagKey());
 		assertEquals("Saved item destination.", item(saved, 1359).getPlacementReason());
-	}
-
-	@Test public void retainedDecisionsDoNotPretendTheAbsentReplacementIsStillInTheBank()
-	{
-		CategoryOverrideSource retained = new CategoryOverrideSource()
-		{
-			@Override public Optional<String> categoryKeyFor(int id) { return id == 1359 ? Optional.of("alch") : Optional.empty(); }
-			@Override public boolean isPersonalChoice(int id) { return false; }
-		};
-		BankPreviewItem item = item(build(bank(entry(1359, 3, 0)), Collections.emptyMap(), retained, defaults()), 1359);
-		assertEquals("alch", item.getLayoutTagKey());
-		assertEquals("Preserved previous Alch decision.", item.getPlacementReason());
 	}
 
 	@Test public void replacementExplanationsRemainStableWhenBankEntriesArePermuted()

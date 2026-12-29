@@ -122,11 +122,19 @@ public class PlaceholderArmourAlchTest
 	}
 
 	@Test
-	public void withdrawingADominatorLeavesUnreviewedBulkStockInAlch()
+	public void withdrawingBetterGearLeavesUnreviewedStockInAlchForAnyQuantity()
 	{
+		int backup = 900002;
 		Map<Integer, GearStats> stats = stats(UNKNOWN, armour(GearSlot.HEAD, 0, 100));
 		stats.put(NEITIZNOT, armour(GearSlot.HEAD, 3, 200));
-		assertWithdrawalKeepsStockInAlch(new BankItemSnapshot(UNKNOWN, 20, 0), NEITIZNOT, stats);
+		stats.put(backup, armour(GearSlot.HEAD, 3, 150));
+		for (int quantity : new int[] {1, 20})
+		{
+			BankItemSnapshot stock = new BankItemSnapshot(UNKNOWN, quantity, 0);
+			assertTag(build(bank(stock, new BankItemSnapshot(NEITIZNOT, 1, 1), new BankItemSnapshot(backup, 1, 2)), stats), UNKNOWN, "alch");
+			assertTag(build(bank(stock, placeholder(NEITIZNOT, 1), placeholder(backup, 2)), stats), UNKNOWN, "alch");
+			assertTag(build(bank(stock, new BankItemSnapshot(backup, 1, 1)), stats), UNKNOWN, "gear");
+		}
 	}
 
 	/** Each build is fresh, so nothing here leans on an earlier analysis. */

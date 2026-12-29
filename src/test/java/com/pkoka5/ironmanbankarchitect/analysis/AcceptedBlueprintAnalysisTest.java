@@ -136,7 +136,7 @@ public class AcceptedBlueprintAnalysisTest
 		assertEquals(2, session.proposal().getPlannedItemCount());
 	}
 
-	@Test public void acceptedAlchRoutingNeverBecomesRetainedAutomaticClassification()
+	@Test public void acceptedAlchRoutingNeverBecomesAutomaticClassification()
 	{
 		Session session = new Session();
 		session.submit(request(bank(5297, 209), "", CONTEXT));
@@ -149,7 +149,6 @@ public class AcceptedBlueprintAnalysisTest
 		BankSnapshot withdrawn = new BankSnapshot(Arrays.asList(new BankItemSnapshot(5297, 1, 0),
 			new BankItemSnapshot(209, 0, 1, true)));
 		BankAnalysisRequest after = request(withdrawn, accepted, CONTEXT);
-		assertTrue("Exercise the established-Alch retention path", after.sameLayoutContext(before, preset));
 
 		session.submit(after);
 

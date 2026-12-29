@@ -30,16 +30,14 @@ For an odd number of complete potion families, four real food or utility items
 can finish the row so incomplete families start below it. If those items are
 unavailable, the incomplete section uses the remaining half-row. The bank stays dense.
 
-Taking out gear while leaving its placeholders preserves established Gear/Alch
-placement during the same RuneLite session, including when new items are deposited.
-Taking out or returning part of a stack preserves its Alch placement the same way.
-Reviewed Alch stock keeps its destination when it becomes a placeholder, including
-after restarting. Known tool, staff, Mystic-colour and slash-weapon replacements
+Taking out gear while leaving its placeholders preserves its Gear/Alch placement,
+including after restarting. How many copies you own never decides between Gear and
+Alch, so taking out or returning part of a stack changes nothing. Known tool, staff, Mystic-colour and slash-weapon replacements
 also accept bank placeholders; reviewed armour accepts a higher exact tier of the
 same style and slot. Better gear also counts while only its placeholder is in the
 bank, so equipping it never moves the stock it replaces; release the placeholder if
-the item is gone for good. Unreviewed stock retains conservative quantity and value
-checks. Changed facts or preferences trigger reassessment. Use a
+the item is gone for good. Unreviewed gear needs an alch value of at least 5,000 and
+two better recorded items, one of them covering every compared stat. Changed facts or preferences trigger reassessment. Use a
 saved current-bank blueprint to preserve your chosen arrangement across restarts.
 
 ## Installation
@@ -127,6 +125,13 @@ what to check before removing an item; Storage & Cleanup is a review destination
 not a claim that an item is safe to discard. Items with known additional uses
 stay out of the automatic outclassed-gear selection. Your own assignments still win.
 
+For items used by emote clues, the tooltip counts the STASH units that still need
+one and names them. Each unfilled unit needs its own copy, and filled units need
+none. Open a STASH chart once per account, on the noticeboard in Watson's house or
+in the POH study, to record which units are filled. After that, deposits and
+withdrawals are followed automatically. Until then the tooltip lists every unit
+that uses the item. The note is advice only and never moves an item.
+
 In the main tab, assigning an
 item to Frequently Used also changes its sorting role, even when its original
 classification is Currency. A tag selects a group; it does not fix an exact slot.
@@ -156,8 +161,8 @@ control also works when a damaged or unsupported proposal blocks analysis.
 
 Flexible Alch tooltips name the recorded replacement that triggered the rule,
 including when it is a bank placeholder. Armour progression and full-stat
-comparisons have distinct explanations. Fixed-list and retained decisions keep
-their own reasons; they do not invent a replacement.
+comparisons have distinct explanations. Fixed-list decisions keep
+their own reason; they do not invent a replacement.
 
 After an update, the first sidebar opening shows **What's new**. Select
 **Got it - continue** to return to the normal plugin. This is remembered locally
@@ -334,8 +339,10 @@ keep one stable variant. Dragon halberds count as Alch stock by default.
 Ordinary d'hide bodies and chaps need a full equipment-stat replacement: a higher
 Ranged tier alone does not replace their Magic defence or hybrid use. Suitable
 blessed or fortified Masori pieces can qualify, including higher-tier placeholders.
-Unreviewed duplicates need conservative stat/value evidence. Personal item
-choices always win. Turn gathering off to retain the normal categories.
+Unreviewed gear needs conservative stat/value evidence, whatever its quantity, and
+gear ranked for primary setups only moves after an explicit review. Bronze med helm,
+Iron chainbody and Adamant chainbody stay in Gear because quests need them.
+Personal item choices always win. Turn gathering off to retain the normal categories.
 Rune maces remain outside automatic Alch when a real Scurrius' spine is present
 and no Bone mace, including its placeholder, is recorded in the bank.
 

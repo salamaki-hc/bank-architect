@@ -111,22 +111,6 @@ public class PlacementReasonsTest
 		}
 	}
 
-	@Test public void retainedAutomaticOverridesAreNeverDescribedAsPersonalChoices()
-	{
-		CategoryOverrideSource retained = new CategoryOverrideSource()
-		{
-			@Override public Optional<String> categoryKeyFor(int id) { return id == 1127 ? Optional.of("alch") : Optional.empty(); }
-			@Override public boolean isPersonalChoice(int id) { return false; }
-		};
-		for (AlchMode mode : AlchMode.values())
-		{
-			BankPreviewItem result = item(build(bank(entry(1127, 1, 0)), retained, options(mode)), 1127);
-			assertEquals("alch", result.getLayoutTagKey());
-			assertEquals("Preserved previous Alch decision.", result.getPlacementReason());
-			assertFalse(result.getPlacementReason().contains("Your"));
-		}
-	}
-
 	@Test public void activeSavedDestinationsExplainTheMoveWhileDormantRoutesKeepTheAutomaticReason()
 	{
 		BankSnapshot bank = bank(entry(1127, 1, 0));
@@ -188,7 +172,7 @@ public class PlacementReasonsTest
 		assertFalse(item.getPlacementReason().contains("Saved category."));
 	}
 
-	@Test public void aWarmBankAnalysisDistinguishesRetainedAlchFromAnExplicitPlayerOverride()
+	@Test public void aBankAnalysisDistinguishesAutomaticAlchFromAnExplicitPlayerOverride()
 	{
 		Map<Integer, GearStats> stats = new LinkedHashMap<>();
 		stats.put(1432, weapon(10));
@@ -206,7 +190,7 @@ public class PlacementReasonsTest
 			id -> Optional.ofNullable(stats.get(id)), id -> values.getOrDefault(id, 0)), 1432).getLayoutTagKey());
 		BankSnapshot[] banks = {before, withdrawn, withdrawn};
 		String[] expected = {"Flexible Alch: all compared stats covered: Dragon mace in bank.",
-			"Preserved previous Alch decision.", "Your category choice."};
+			"Flexible Alch: all compared stats covered: Dragon mace (bank placeholder).", "Your category choice."};
 		for (int index = 0; index < banks.length; index++)
 		{
 			request.set(Optional.of(new BankAnalysisRequest(banks[index], stats, values, index == 2

@@ -52,6 +52,11 @@ final class PrimaryGearSelector
 		int[] fact = facts(style).get(itemId);
 		return fact != null && fact[0] == slot && fact[1] > 0;
 	}
+	/** Whether any style's reviewed equipment list names this exact item. */
+	static boolean ranked(int itemId)
+	{
+		return Arrays.stream(GearStyle.values()).limit(TABLES.size()).anyMatch(style -> facts(style).containsKey(itemId));
+	}
 	static int slot(GearStyle style, int itemId)
 	{
 		int[] fact = facts(style).get(itemId);

@@ -235,7 +235,7 @@
 648	clue-required
 638	clue-required
 1131	clue-required
-1101	clue-required
+1101	clue-required,quest-use
 1153	clue-required
 1191	clue-required
 1137	clue-required
@@ -344,3 +344,7 @@
 12201	prayer-gear
 12257	prayer-gear
 12269	prayer-gear
+# Quest gear that Flexible Alch must not take, whatever better armour is owned.
+# https://oldschool.runescape.wiki/w/King%27s_Ransom, /w/While_Guthix_Sleeps, /w/Song_of_the_Elves
+1111	quest-use
+1139	quest-use

@@ -59,6 +59,10 @@ public class IronmanBankArchitectPanelTest
 			catalog.describeOrUnknown(4310), 1).withLayoutTag("cleanup"));
 		assertTrue(clue.contains("Keep for clues"));
 		assertTrue(clue.contains("matching STASH unit and full set"));
+		String exact = IronmanBankArchitectPanel.itemTooltip(new com.pkoka5.ironmanbankarchitect.organize.BankPreviewItem(
+			catalog.describeOrUnknown(4310), 1), "Clues: keep 1 for a test unit.");
+		assertTrue(exact.contains("Clues: keep 1 for a test unit."));
+		assertFalse("The exact note replaces the generic reminder", exact.contains("Keep for clues"));
 		assertTrue(clue.contains("Review placement is not a recommendation to discard."));
 		String quest = IronmanBankArchitectPanel.itemTooltip(new com.pkoka5.ironmanbankarchitect.organize.BankPreviewItem(
 			catalog.describeOrUnknown(2961), 1).withLayoutTag("frequently-used"));
@@ -582,36 +586,39 @@ public class IronmanBankArchitectPanelTest
 	}
 
 	@Test
-	public void openLayoutEditorRepopulatesCountsWhenAnalysisSucceeds()
+	public void openLayoutEditorRepopulatesCountsWhenAnalysisSucceeds() throws Exception
 	{
-		BankGuideController controller = new BankGuideController();
-		BankSnapshot snapshot = new BankSnapshot(Arrays.asList(
-			new BankItemSnapshot(5297, 1, 0),
-			new BankItemSnapshot(209, 1, 1),
-			new BankItemSnapshot(999999, 1, 2)
-		));
-		BankAnalysisStatus successfulAnalysis = successWithCounts(snapshot);
-		BankOrganizationPreview preview = successfulAnalysis.organizationPreview().get();
-		Map.Entry<String, Integer> populatedTag = preview.getTagCounts().entrySet().stream()
-			.filter(entry -> entry.getValue() > 0)
-			.findFirst()
-			.orElseThrow(AssertionError::new);
-		String tagName = BankTags.byKey(populatedTag.getKey()).getName();
-		controller.publishBankAnalysis(successfulAnalysis);
-		IronmanBankArchitectPanel panel = TestBankLayoutModel.panel(controller, () -> {});
-		panel.tabOrderButton.doClick();
+		// The status timer rebuilds these rows on the Swing thread, so read them there too.
+		SwingUtilities.invokeAndWait(() -> {
+			BankGuideController controller = new BankGuideController();
+			BankSnapshot snapshot = new BankSnapshot(Arrays.asList(
+				new BankItemSnapshot(5297, 1, 0),
+				new BankItemSnapshot(209, 1, 1),
+				new BankItemSnapshot(999999, 1, 2)
+			));
+			BankAnalysisStatus successfulAnalysis = successWithCounts(snapshot);
+			BankOrganizationPreview preview = successfulAnalysis.organizationPreview().get();
+			Map.Entry<String, Integer> populatedTag = preview.getTagCounts().entrySet().stream()
+				.filter(entry -> entry.getValue() > 0)
+				.findFirst()
+				.orElseThrow(AssertionError::new);
+			String tagName = BankTags.byKey(populatedTag.getKey()).getName();
+			controller.publishBankAnalysis(successfulAnalysis);
+			IronmanBankArchitectPanel panel = TestBankLayoutModel.panel(controller, () -> {});
+			panel.tabOrderButton.doClick();
 
-		assertTrue(layoutTagText(panel, tagName).contains(">" + populatedTag.getValue() + " items<"));
+			assertTrue(layoutTagText(panel, tagName).contains(">" + populatedTag.getValue() + " items<"));
 
-		controller.publishBankAnalysis(BankAnalysisStatus.running());
-		panel.analyzeButton.doClick();
-		assertTrue(layoutTagText(panel, tagName).contains(">0 items<"));
+			controller.publishBankAnalysis(BankAnalysisStatus.running());
+			panel.analyzeButton.doClick();
+			assertTrue(layoutTagText(panel, tagName).contains(">0 items<"));
 
-		controller.publishBankAnalysis(successfulAnalysis);
-		panel.analyzeButton.doClick();
-		assertTrue(layoutTagText(panel, tagName).contains(">" + populatedTag.getValue() + " items<"));
+			controller.publishBankAnalysis(successfulAnalysis);
+			panel.analyzeButton.doClick();
+			assertTrue(layoutTagText(panel, tagName).contains(">" + populatedTag.getValue() + " items<"));
 
-		panel.shutdown();
+			panel.shutdown();
+		});
 	}
 
 	/**
