@@ -137,18 +137,21 @@ public class AlchPlacementExplanationTest
 		}
 	}
 
-	@Test public void unreviewedStockStillRequiresRealOwnershipQuantityAndBackupEvidence()
+	@Test public void unreviewedStockStillRequiresQuantityAndBackupEvidence()
 	{
 		Map<Integer, GearStats> stats = stockStats();
 		for (BankSnapshot bank : Arrays.asList(
 			bank(entry(STOCK, 3, 0), entry(DOMINATOR, 1, 1)),
-			bank(entry(STOCK, 1, 0), entry(SCORE_ONLY, 1, 1), entry(DOMINATOR, 1, 2)),
-			bank(entry(STOCK, 8, 0), entry(SCORE_ONLY, 1, 1), entry(DOMINATOR, 0, 2))))
+			bank(entry(STOCK, 1, 0), entry(SCORE_ONLY, 1, 1), entry(DOMINATOR, 1, 2))))
 		{
 			BankPreviewItem kept = item(build(bank, stats), STOCK);
 			assertEquals("gear", kept.getLayoutTagKey());
 			assertFalse(kept.getPlacementReason(), kept.getPlacementReason().startsWith("Flexible Alch:"));
 		}
+		BankOrganizationPreview withdrawn = build(bank(entry(STOCK, 8, 0), entry(SCORE_ONLY, 1, 1),
+			entry(DOMINATOR, 0, 2)), stats);
+		assertEquals("alch", item(withdrawn, STOCK).getLayoutTagKey());
+		assertTrue(item(withdrawn, STOCK).getPlacementReason().contains("(bank placeholder)."));
 	}
 
 	@Test public void fixedModeStatesTheListWithoutInventingAReplacement()

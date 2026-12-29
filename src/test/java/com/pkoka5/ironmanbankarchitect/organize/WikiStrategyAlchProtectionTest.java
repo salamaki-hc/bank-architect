@@ -129,14 +129,13 @@ public class WikiStrategyAlchProtectionTest
 	}
 
 	@Test
-	public void unknownAndEqualTierDominatorPlaceholdersAreNotReviewedUpgradeProof()
+	public void unknownAndEqualTierDominatorsProveAnUpgradeWhetherBankedOrWithdrawn()
 	{
 		for (int upgrade : new int[] {UNKNOWN_UPGRADE, 2501})
 		{
 			Map<Integer, GearStats> stats = synthetic(BLACK_BODY, upgrade, true);
 			assertTrue(stats.get(upgrade).dominates(stats.get(BLACK_BODY)));
-			assertTag(build(pair(BLACK_BODY, 25, upgrade, 0), stats), BLACK_BODY, "gear");
-			// Ordinary real ownership remains valid full-stat proof; no new tier restriction is imposed there.
+			assertTag(build(pair(BLACK_BODY, 25, upgrade, 0), stats), BLACK_BODY, "alch");
 			assertTag(build(pair(BLACK_BODY, 25, upgrade, 1), stats), BLACK_BODY, "alch");
 		}
 	}

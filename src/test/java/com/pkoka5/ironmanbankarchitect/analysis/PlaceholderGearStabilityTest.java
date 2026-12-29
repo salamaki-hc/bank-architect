@@ -18,7 +18,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
-/** Curated armour placeholders guide fresh layouts; other replacements need established session evidence. */
+/** Better gear counts while withdrawn; unreviewed stock that is itself withdrawn needs established session evidence. */
 @RunWith(Parameterized.class)
 public class PlaceholderGearStabilityTest
 {
@@ -30,6 +30,12 @@ public class PlaceholderGearStabilityTest
 	private static final int ANCHOR = 10887;
 	private static final int UNTIERED_BODY = 900002;
 	private static final int UNTIERED_LEGS = 900003;
+	private static final int STOCK_BODY = 900004;
+	private static final int STOCK_LEGS = 900005;
+	private static final ItemCatalog CATALOG = id -> id == STOCK_BODY || id == STOCK_LEGS
+		? Optional.of(new CatalogItem(id, "Stock " + id, ItemCategory.GEAR, id == STOCK_BODY ? "body" : "legs",
+			Collections.emptySet(), null))
+		: CompositeItemCatalog.DEFAULT.findById(id);
 	private final BankPreset preset;
 
 	@Parameterized.Parameters(name = "{0}")
@@ -167,11 +173,11 @@ public class PlaceholderGearStabilityTest
 	}
 
 	@Test
-	public void freshUntieredPlaceholdersCannotEstablishReplacementDecisions()
+	public void freshlyWithdrawnUnreviewedStockHasNoAlchDecisionToKeep()
 	{
 		BankOrganizationPreview preview = new Session(preset).analyze(memoryBank(true));
-		assertTag(preview, RUNE_BODY, "gear");
-		assertTag(preview, RUNE_LEGS, "gear");
+		assertTag(preview, STOCK_BODY, "gear");
+		assertTag(preview, STOCK_LEGS, "gear");
 	}
 
 	@Test
@@ -188,7 +194,7 @@ public class PlaceholderGearStabilityTest
 	}
 
 	@Test
-	public void addingAnItemPreservesEstablishedDecisionsWithoutInferringNewOwnershipFromPlaceholders()
+	public void addingAnItemPreservesEstablishedDecisions()
 	{
 		Session session = new Session(preset);
 		establishMemory(session);
@@ -196,10 +202,9 @@ public class PlaceholderGearStabilityTest
 		List<BankItemSnapshot> entries = new ArrayList<>(memoryBank(true).getPhysicalItems());
 		entries.add(new BankItemSnapshot(RUNE_CHAIN, 1, entries.size()));
 		BankOrganizationPreview changed = session.analyze(new BankSnapshot(entries));
-		assertTag(changed, RUNE_CHAIN, "gear");
-		// The new chain gets no remembered decision from an untiered placeholder.
-		assertTag(changed, RUNE_BODY, "alch");
-		assertTag(changed, RUNE_LEGS, "alch");
+		assertTag(changed, RUNE_CHAIN, "alch");
+		assertTag(changed, STOCK_BODY, "alch");
+		assertTag(changed, STOCK_LEGS, "alch");
 	}
 
 	@Test
@@ -253,16 +258,16 @@ public class PlaceholderGearStabilityTest
 		BankPreset other = preset == BankPresets.MAIN ? BankPresets.IRONMAN : BankPresets.MAIN;
 		BankOrganizationPreview switched = session.analyze(memoryBank(true), other,
 			BankLayoutPlan.defaultFor(other), BankLayoutOptions.defaultFor(other), Collections.emptyMap(), 0);
-		assertTag(switched, RUNE_BODY, "gear");
-		assertTag(switched, RUNE_LEGS, "gear");
+		assertTag(switched, STOCK_BODY, "gear");
+		assertTag(switched, STOCK_LEGS, "gear");
 
 		session = new Session(preset);
 		establishMemory(session);
 		BankOrganizationPreview personal = session.analyze(memoryBank(true), preset,
 			BankLayoutPlan.defaultFor(preset), BankLayoutOptions.defaultFor(preset),
-			Collections.singletonMap(RUNE_BODY, "gear"), 0);
-		assertTag(personal, RUNE_BODY, "gear");
-		assertTag(personal, RUNE_LEGS, "gear");
+			Collections.singletonMap(STOCK_BODY, "gear"), 0);
+		assertTag(personal, STOCK_BODY, "gear");
+		assertTag(personal, STOCK_LEGS, "gear");
 	}
 
 	@Test
@@ -272,8 +277,8 @@ public class PlaceholderGearStabilityTest
 		establishMemory(session);
 		BankOrganizationPreview newStats = session.analyze(memoryBank(true), preset,
 			BankLayoutPlan.defaultFor(preset), BankLayoutOptions.defaultFor(preset), Collections.emptyMap(), 1);
-		assertTag(newStats, RUNE_BODY, "gear");
-		assertTag(newStats, RUNE_LEGS, "gear");
+		assertTag(newStats, STOCK_BODY, "gear");
+		assertTag(newStats, STOCK_LEGS, "gear");
 
 		session = new Session(preset);
 		session.analyze(bank(false));
@@ -292,8 +297,8 @@ public class PlaceholderGearStabilityTest
 		entries.add(new BankItemSnapshot(ANCHOR, 1, entries.size()));
 		session.highAlchValue = 1;
 		BankOrganizationPreview changed = session.analyze(new BankSnapshot(entries));
-		assertTag(changed, RUNE_BODY, "gear");
-		assertTag(changed, RUNE_LEGS, "gear");
+		assertTag(changed, STOCK_BODY, "gear");
+		assertTag(changed, STOCK_LEGS, "gear");
 	}
 
 	@Test
@@ -303,8 +308,8 @@ public class PlaceholderGearStabilityTest
 		establishMemory(session);
 		session.analysis.invalidate();
 		BankOrganizationPreview preview = session.analyze(memoryBank(true));
-		assertTag(preview, RUNE_BODY, "gear");
-		assertTag(preview, RUNE_LEGS, "gear");
+		assertTag(preview, STOCK_BODY, "gear");
+		assertTag(preview, STOCK_LEGS, "gear");
 	}
 
 	@Test public void settingsAndGeometryRefreshRetainEvidenceButChangedAlchRulesReevaluate()
@@ -314,16 +319,16 @@ public class PlaceholderGearStabilityTest
 		session.analysis.invalidate(false);
 		assertEquals(BankAnalysisStatus.Kind.NOT_STARTED,session.status.get().kind());
 		BankOrganizationPreview same=session.analyze(memoryBank(true));
-		assertTag(same,RUNE_BODY,"alch");assertTag(same,RUNE_LEGS,"alch");
+		assertTag(same,STOCK_BODY,"alch");assertTag(same,STOCK_LEGS,"alch");
 		session.analysis.invalidate(false);
 		BankOrganizationPreview changed=session.analyze(memoryBank(true),preset,
 			BankLayoutPlan.defaultFor(preset).withTagAt("alch",9),BankLayoutOptions.defaultFor(preset),Collections.emptyMap(),0);
-		assertTag(changed,RUNE_BODY,"alch");assertTag(changed,RUNE_LEGS,"alch");
-		assertTrue(tabIds(changed).get(9).containsAll(Arrays.asList(RUNE_BODY,RUNE_LEGS)));
+		assertTag(changed,STOCK_BODY,"alch");assertTag(changed,STOCK_LEGS,"alch");
+		assertTrue(tabIds(changed).get(9).containsAll(Arrays.asList(STOCK_BODY,STOCK_LEGS)));
 		session.analysis.invalidate(false);
 		BankOrganizationPreview disabled=session.analyze(memoryBank(true),preset,
 			BankLayoutPlan.defaultFor(preset),new BankLayoutOptions(true,true,false),Collections.emptyMap(),0);
-		assertTag(disabled,RUNE_BODY,"gear");assertTag(disabled,RUNE_LEGS,"gear");
+		assertTag(disabled,STOCK_BODY,"gear");assertTag(disabled,STOCK_LEGS,"gear");
 	}
 
 	@Test
@@ -335,7 +340,7 @@ public class PlaceholderGearStabilityTest
 			@Override
 			public Optional<CatalogItem> findById(int id)
 			{
-				return CompositeItemCatalog.DEFAULT.findById(id);
+				return CATALOG.findById(id);
 			}
 
 			@Override
@@ -354,8 +359,8 @@ public class PlaceholderGearStabilityTest
 		assertEquals(BankAnalysisStatus.Kind.NOT_STARTED, session.status.get().kind());
 		assertTrue(duringAnalysis.get() == null);
 		BankOrganizationPreview fresh = session.analyze(memoryBank(true));
-		assertTag(fresh, RUNE_BODY, "gear");
-		assertTag(fresh, RUNE_LEGS, "gear");
+		assertTag(fresh, STOCK_BODY, "gear");
+		assertTag(fresh, STOCK_LEGS, "gear");
 	}
 
 	@Test
@@ -382,15 +387,13 @@ public class PlaceholderGearStabilityTest
 	{
 		Session session = new Session(preset);
 		List<BankItemSnapshot> before = new ArrayList<>(memoryBank(false).getPhysicalItems());
-		before.set(0, new BankItemSnapshot(RUNE_BODY, 2, 0));
-		assertTag(session.analyze(new BankSnapshot(before)), RUNE_BODY, "alch");
+		assertTag(session.analyze(new BankSnapshot(before)), STOCK_BODY, "alch");
 		// Synthetic duplicate slots exercise the snapshot boundary without changing the aggregate quantity.
 		List<BankItemSnapshot> split = new ArrayList<>(memoryBank(true).getPhysicalItems());
-		split.add(new BankItemSnapshot(RUNE_BODY, 1, split.size()));
+		split.add(new BankItemSnapshot(STOCK_BODY, 8, split.size()));
 		BankOrganizationPreview changed = session.analyze(new BankSnapshot(split));
-		assertTag(changed, RUNE_BODY, "gear");
-		assertTag(changed, RUNE_LEGS, "gear");
-		assertEquals(2, changed.getPlannedItems().stream().filter(item -> item.getItemId() == RUNE_BODY).count());
+		assertTag(changed, STOCK_LEGS, "gear");
+		assertEquals(2, changed.getPlannedItems().stream().filter(item -> item.getItemId() == STOCK_BODY).count());
 	}
 
 	@Test
@@ -401,21 +404,21 @@ public class PlaceholderGearStabilityTest
 		session.submit(memoryBank(false), preset, BankLayoutPlan.defaultFor(preset),
 			BankLayoutOptions.defaultFor(preset), Collections.emptyMap(), 0);
 		pending.removeFirst().run();
-		assertTag(session.preview(), RUNE_BODY, "alch");
+		assertTag(session.preview(), STOCK_BODY, "alch");
 		session.submit(memoryBank(true), preset, BankLayoutPlan.defaultFor(preset),
 			BankLayoutOptions.defaultFor(preset), Collections.emptyMap(), 0);
 		session.submit(memoryBank(true), preset, BankLayoutPlan.defaultFor(preset),
-			BankLayoutOptions.defaultFor(preset), Collections.singletonMap(RUNE_BODY, "gear"), 0);
+			BankLayoutOptions.defaultFor(preset), Collections.singletonMap(STOCK_BODY, "gear"), 0);
 		pending.removeLast().run();
 		BankAnalysisStatus newer = session.status.get();
-		assertTag(session.preview(), RUNE_BODY, "gear");
+		assertTag(session.preview(), STOCK_BODY, "gear");
 		pending.removeFirst().run();
 		assertTrue(newer == session.status.get());
 		session.submit(memoryBank(true), preset, BankLayoutPlan.defaultFor(preset),
 			BankLayoutOptions.defaultFor(preset), Collections.emptyMap(), 0);
 		pending.removeFirst().run();
-		assertTag(session.preview(), RUNE_BODY, "gear");
-		assertTag(session.preview(), RUNE_LEGS, "gear");
+		assertTag(session.preview(), STOCK_BODY, "gear");
+		assertTag(session.preview(), STOCK_LEGS, "gear");
 	}
 
 	private static BankSnapshot bank(boolean withdrawn)
@@ -426,20 +429,20 @@ public class PlaceholderGearStabilityTest
 			new BankItemSnapshot(BANDOS_LEGS, withdrawn ? 0 : 1, 3, withdrawn)));
 	}
 
-	/** No exact tiers: only real stat dominance or established session history can route these replacements. */
+	/** Withdrawn unreviewed stock has no quantity left to prove itself, so only session history keeps it in Alch. */
 	private static BankSnapshot memoryBank(boolean withdrawn)
 	{
-		return new BankSnapshot(Arrays.asList(new BankItemSnapshot(RUNE_BODY, 1, 0),
-			new BankItemSnapshot(RUNE_LEGS, 1, 1),
-			new BankItemSnapshot(UNTIERED_BODY, withdrawn ? 0 : 1, 2, withdrawn),
-			new BankItemSnapshot(UNTIERED_LEGS, withdrawn ? 0 : 1, 3, withdrawn)));
+		return new BankSnapshot(Arrays.asList(new BankItemSnapshot(STOCK_BODY, withdrawn ? 0 : 8, 0, withdrawn),
+			new BankItemSnapshot(STOCK_LEGS, withdrawn ? 0 : 8, 1, withdrawn),
+			new BankItemSnapshot(UNTIERED_BODY, 1, 2),
+			new BankItemSnapshot(UNTIERED_LEGS, 1, 3)));
 	}
 
 	private static void establishMemory(Session session)
 	{
 		BankOrganizationPreview owned = session.analyze(memoryBank(false));
-		assertTag(owned, RUNE_BODY, "alch");
-		assertTag(owned, RUNE_LEGS, "alch");
+		assertTag(owned, STOCK_BODY, "alch");
+		assertTag(owned, STOCK_LEGS, "alch");
 	}
 
 	private static BankPreviewItem item(BankOrganizationPreview preview, int id)
@@ -517,7 +520,7 @@ public class PlaceholderGearStabilityTest
 
 		private Session(BankPreset preset, Executor background)
 		{
-			this(preset, background, CompositeItemCatalog.DEFAULT);
+			this(preset, background, CATALOG);
 		}
 
 		private Session(BankPreset preset, Executor background, ItemCatalog catalog)
@@ -554,7 +557,7 @@ public class PlaceholderGearStabilityTest
 			for (BankItemSnapshot entry : bank.getItems())
 			{
 				int id = entry.getItemId();
-				GearSlot slot = id == RUNE_LEGS || id == BANDOS_LEGS || id == UNTIERED_LEGS ? GearSlot.LEGS : GearSlot.BODY;
+				GearSlot slot = id == RUNE_LEGS || id == STOCK_LEGS || id == BANDOS_LEGS || id == UNTIERED_LEGS ? GearSlot.LEGS : GearSlot.BODY;
 				int defence = id == BANDOS_BODY || id == BANDOS_LEGS || id == UNTIERED_BODY || id == UNTIERED_LEGS
 					? 200 : id == RUNE_CHAIN ? 120 : 100;
 				stats.put(id, customStats.getOrDefault(id, new GearStats(slot, 0, 0, 0, 0, 0, 0, 0, 0,

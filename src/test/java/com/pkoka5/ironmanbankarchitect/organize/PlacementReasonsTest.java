@@ -202,7 +202,7 @@ public class PlacementReasonsTest
 			CompositeItemCatalog.DEFAULT, preset);
 		BankSnapshot before = bank(entry(1432, 3, 0), entry(1434, 1, 1), entry(995, 0, 2));
 		BankSnapshot withdrawn = bank(entry(1432, 3, 0), entry(1434, 0, 1), entry(995, 0, 2));
-		assertEquals("gear", item(build(withdrawn, CategoryOverrideSource.NONE, options(AlchMode.FLEXIBLE),
+		assertEquals("alch", item(build(withdrawn, CategoryOverrideSource.NONE, options(AlchMode.FLEXIBLE),
 			id -> Optional.ofNullable(stats.get(id)), id -> values.getOrDefault(id, 0)), 1432).getLayoutTagKey());
 		BankSnapshot[] banks = {before, withdrawn, withdrawn};
 		String[] expected = {"Flexible Alch: all compared stats covered: Dragon mace in bank.",

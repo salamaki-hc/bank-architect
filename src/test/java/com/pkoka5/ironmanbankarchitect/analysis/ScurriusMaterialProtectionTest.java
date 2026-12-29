@@ -98,7 +98,7 @@ public class ScurriusMaterialProtectionTest
 	}
 
 	@Test
-	public void depositingASpineOverridesPreviousAutomaticAlchWhileUnrelatedRetentionRemains()
+	public void depositingASpineOverridesPreviousAutomaticAlchWhileUnrelatedAlchRemains()
 	{
 		Session session = new Session();
 		BankSnapshot before = bank(3, -1, -1);
@@ -118,7 +118,6 @@ public class ScurriusMaterialProtectionTest
 			deposited.getItems().stream().anyMatch(entry -> entry.getItemId() == COINS && entry.isPlaceholder()));
 		assertEquals("the mace quantity did not invalidate its old decision", before.getTotalQuantity(RUNE_MACE),
 			deposited.getTotalQuantity(RUNE_MACE));
-		assertTag(fresh(deposited, Collections.emptyMap(), BlueprintItemOrders.EMPTY), RUNE_SWORD, "gear");
 		for (int reopen = 0; reopen < 3; reopen++)
 		{
 			BankOrganizationPreview preview = session.analyze(deposited, Collections.emptyMap(), BlueprintItemOrders.EMPTY);

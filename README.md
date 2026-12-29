@@ -35,8 +35,10 @@ placement during the same RuneLite session, including when new items are deposit
 Reviewed Alch stock keeps its destination when it becomes a placeholder, including
 after restarting. Known tool, staff, Mystic-colour and slash-weapon replacements
 also accept bank placeholders; reviewed armour accepts a higher exact tier of the
-same style and slot. Unreviewed stock retains conservative quantity, value and
-actual-ownership checks. Changed facts or preferences trigger reassessment. Use a
+same style and slot. Better gear also counts while only its placeholder is in the
+bank, so equipping it never moves the stock it replaces; release the placeholder if
+the item is gone for good. Unreviewed stock retains conservative quantity and value
+checks. Changed facts or preferences trigger reassessment. Use a
 saved current-bank blueprint to preserve your chosen arrangement across restarts.
 
 ## Installation

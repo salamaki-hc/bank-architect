@@ -87,7 +87,7 @@ public class PlaceholderArmourAlchTest
 	}
 
 	@Test
-	public void wrongStyleWrongSlotAndEqualTierPlaceholdersDoNotReplaceRuneHelm()
+	public void wrongStyleWrongSlotAndEqualTierPlaceholdersWithoutDominanceDoNotReplaceRuneHelm()
 	{
 		for (int mismatch = 0; mismatch < 3; mismatch++)
 		{
@@ -95,7 +95,7 @@ public class PlaceholderArmourAlchTest
 			Map<Integer, GearStats> stats = stats(RUNE_FULL, armour(GearSlot.HEAD, 0, 100));
 			stats.put(upgrade, mismatch == 0
 				? new GearStats(GearSlot.HEAD, 0, 0, 0, 0, 30, 0, 0, 0, 200, 200, 200, 200, 200, 0, 0)
-				: armour(mismatch == 1 ? GearSlot.LEGS : GearSlot.HEAD, 3, 200));
+				: mismatch == 1 ? armour(GearSlot.LEGS, 3, 200) : armour(GearSlot.HEAD, 3, 80));
 			BankOrganizationPreview preview = build(bank(new BankItemSnapshot(RUNE_FULL, 2, 0),
 				placeholder(upgrade, 1)), stats);
 			assertTag(preview, RUNE_FULL, "gear");
@@ -104,28 +104,38 @@ public class PlaceholderArmourAlchTest
 	}
 
 	@Test
-	public void anUnknownTierDominatorRequiresActualOwnership()
+	public void withdrawingRockShellLegsLeavesRunePlatelegsInAlch()
 	{
-		Map<Integer, GearStats> stats = stats(RUNE_FULL, armour(GearSlot.HEAD, 0, 100));
-		stats.put(UNKNOWN, armour(GearSlot.HEAD, 3, 200));
-		assertTrue(stats.get(UNKNOWN).dominates(stats.get(RUNE_FULL)));
-		BankOrganizationPreview withdrawn = build(bank(new BankItemSnapshot(RUNE_FULL, 2, 0),
-			placeholder(UNKNOWN, 1)), stats);
-		assertTag(withdrawn, RUNE_FULL, "gear");
-		BankOrganizationPreview owned = build(bank(new BankItemSnapshot(RUNE_FULL, 2, 0),
-			new BankItemSnapshot(UNKNOWN, 1, 1)), stats);
-		assertTag(owned, RUNE_FULL, "alch");
+		int runeLegs = 1079;
+		int rockShellLegs = 6130;
+		Map<Integer, GearStats> stats = stats(runeLegs, armour(GearSlot.LEGS, 0, 100));
+		stats.put(rockShellLegs, armour(GearSlot.LEGS, 0, 200));
+		assertWithdrawalKeepsStockInAlch(new BankItemSnapshot(runeLegs, 2, 0), rockShellLegs, stats);
 	}
 
 	@Test
-	public void unreviewedBulkStockCannotUsePlaceholderDominance()
+	public void withdrawingAnUnknownTierDominatorLeavesReviewedStockInAlch()
+	{
+		Map<Integer, GearStats> stats = stats(RUNE_FULL, armour(GearSlot.HEAD, 0, 100));
+		stats.put(UNKNOWN, armour(GearSlot.HEAD, 3, 200));
+		assertWithdrawalKeepsStockInAlch(new BankItemSnapshot(RUNE_FULL, 2, 0), UNKNOWN, stats);
+	}
+
+	@Test
+	public void withdrawingADominatorLeavesUnreviewedBulkStockInAlch()
 	{
 		Map<Integer, GearStats> stats = stats(UNKNOWN, armour(GearSlot.HEAD, 0, 100));
 		stats.put(NEITIZNOT, armour(GearSlot.HEAD, 3, 200));
-		assertTrue(stats.get(NEITIZNOT).dominates(stats.get(UNKNOWN)));
-		BankOrganizationPreview preview = build(bank(new BankItemSnapshot(UNKNOWN, 20, 0),
-			placeholder(NEITIZNOT, 1)), stats);
-		assertTag(preview, UNKNOWN, "gear");
+		assertWithdrawalKeepsStockInAlch(new BankItemSnapshot(UNKNOWN, 20, 0), NEITIZNOT, stats);
+	}
+
+	/** Each build is fresh, so nothing here leans on an earlier analysis. */
+	private void assertWithdrawalKeepsStockInAlch(BankItemSnapshot stock, int better, Map<Integer, GearStats> stats)
+	{
+		assertTrue(stats.get(better).dominates(stats.get(stock.getItemId())));
+		assertTag(build(bank(stock, new BankItemSnapshot(better, 1, 1)), stats), stock.getItemId(), "alch");
+		assertTag(build(bank(stock, placeholder(better, 1)), stats), stock.getItemId(), "alch");
+		assertTag(build(bank(stock), stats), stock.getItemId(), "gear");
 	}
 
 	@Test

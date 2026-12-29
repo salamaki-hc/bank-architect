@@ -556,7 +556,9 @@ public final class BankOrganizationPreviewBuilder
 	}
 
 	/** Shared Main/Ironman policy: reviewed stock and exact replacement roles include placeholders.
-	 * Unreviewed stock retains its quantity, actual-ownership and value requirements.
+	 * A placeholder is a withdrawn item, not a lost one, so better gear counts while it is
+	 * out of the bank; otherwise equipping it would send the stock back to Gear and back again.
+	 * Unreviewed stock retains its quantity and value requirements.
 	 * Removing the recorded replacement restores normal classification.
 	 * Unknown stock needs full dominance and the conservative value/backup rules.
 	 * A weighted score alone cannot prove replacement. The exact Dragon halberd
@@ -612,7 +614,7 @@ public final class BankOrganizationPreviewBuilder
 			for (BankGear candidate : gear)
 			{
 				boolean higherTier = armour && tier > 0 && IronmanAlchCandidateCatalog.tierOf(candidate.itemId) > tier;
-				if (candidate.stats.dominates(stats.get()) && (realOwned.contains(candidate.itemId) || higherTier)
+				if (candidate.stats.dominates(stats.get())
 					|| higherTier && !IronmanAlchCandidateCatalog.requiresDominance(itemId))
 					return replacementReason(higherTier && !IronmanAlchCandidateCatalog.requiresDominance(itemId)
 						? "reviewed armour progression recorded" : "all compared stats covered",
@@ -626,7 +628,6 @@ public final class BankOrganizationPreviewBuilder
 		int statReplacement = 0;
 		for (BankGear candidate : gear)
 		{
-			if (!realOwned.contains(candidate.itemId)) continue;
 			if (candidate.score > ownScore)
 			{
 				strictlyBetter++;

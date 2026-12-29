@@ -174,13 +174,13 @@ public class ReviewedAlchWithdrawalStabilityTest
 	}
 
 	@Test
-	public void unreviewedStockStillNeedsQuantityActualOwnershipAndConservativeBackupProof()
+	public void unreviewedStockStillNeedsQuantityAndConservativeBackupProof()
 	{
 		Map<Integer, GearStats> stats = unknownStats();
 		for (int quantity : new int[] {1, 0})
 			assertTag(build(unknownBank(quantity, 1, 1), stats), UNKNOWN_STOCK, "gear");
 		assertTag(build(unknownBank(3, 1, 1), stats), UNKNOWN_STOCK, "alch");
-		assertTag(build(unknownBank(25, 0, 0), stats), UNKNOWN_STOCK, "gear");
+		assertTag(build(unknownBank(25, 0, 0), stats), UNKNOWN_STOCK, "alch");
 		assertTag(build(bank(entry(UNKNOWN_STOCK, 3, 0), entry(UNKNOWN_UPGRADE, 1, 1)), stats),
 			UNKNOWN_STOCK, "gear");
 		BankSnapshot bulk = bank(entry(UNKNOWN_STOCK, 8, 0), entry(UNKNOWN_UPGRADE, 1, 1));
