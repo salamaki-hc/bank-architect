@@ -1280,6 +1280,8 @@ public class ResourceItemRegistryTest
 	{
 		assertCategory(32399, "Sailors' amulet", ItemCategory.TELEPORT);
 		assertSubcategory(32399, "teleport");
+		assertCategory(32398, "Sailors' amulet (inert)", ItemCategory.TELEPORT);
+		assertSubcategory(32398, "teleport");
 		assertCategory(31511, "Elkhorn frag", ItemCategory.FARMING);
 		assertSubcategory(31511, "coral-fragment");
 		assertCategory(31515, "Umbral frag", ItemCategory.FARMING);

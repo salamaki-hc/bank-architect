@@ -32314,7 +32314,7 @@
 32395	Medallion fragment	CLEANUP	cleanup	
 32396	Waterlogged journal	CLEANUP	cleanup	
 32397	Motd Journal	CLEANUP	cleanup	
-32398	Sailors' amulet (inert)	GEAR	neck	
+32398	Sailors' amulet (inert)	TELEPORT	teleport	
 32399	Sailors' amulet	TELEPORT	teleport	
 32400	Sailors Amulet	GEAR	neck	
 32401	Salvaging station schematic	CLEANUP	cleanup	
