@@ -66,6 +66,20 @@ public class ClueStashItemsTest
 			ClueStashItems.filledUnits("", "AL_KHARID_SCORPION_MINE,TWILIGHT_TEMPLE_MINE,A_FUTURE_UNIT"));
 	}
 
+	@Test public void theBankHoverOnlyShowsWhatIsStillNeeded()
+	{
+		assertEquals("Clues: keep 2 (East of the Level 19 Wilderness Obelisk, Jiggig)", hover(RUNE_PLATELEGS));
+		assertEquals("Clues: keep 1 (Jiggig)", hover(RUNE_PLATELEGS, OBELISK));
+		assertEquals("", hover(RUNE_PLATELEGS, JIGGIG, OBELISK));
+		assertEquals("", hover(995));
+		assertEquals("Unknown units", "", ClueStashItems.shortNote(RUNE_PLATELEGS, id -> true, null));
+	}
+
+	private static String hover(int id, Integer... filled)
+	{
+		return ClueStashItems.shortNote(id, owned -> owned == id, new HashSet<>(Arrays.asList(filled)));
+	}
+
 	private static String note(int id, int quantity, Integer... filled)
 	{
 		return ClueStashItems.note(id, quantity, owned -> owned == id, new HashSet<>(Arrays.asList(filled)));

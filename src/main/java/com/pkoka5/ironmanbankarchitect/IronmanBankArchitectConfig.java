@@ -129,6 +129,18 @@ public interface IronmanBankArchitectConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "showClueNotes",
+		section = guidanceSection,
+		position = 4,
+		name = "Clue items on bank hover",
+		description = "When you hover over a bank item, show how many copies its unfilled STASH units still need. Uses the STASH Tracker plugin."
+	)
+	default boolean showClueNotes()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "gearLayout",
 		section = gearSection,
 		position = 0,

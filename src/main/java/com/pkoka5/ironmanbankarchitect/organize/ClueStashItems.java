@@ -43,31 +43,28 @@ public final class ClueStashItems
 	 */
 	public static String note(int itemId, int quantity, IntPredicate inBank, Set<Integer> filled)
 	{
-		boolean used = false;
-		boolean covered = false;
-		Map<Integer, String> needed = new LinkedHashMap<>();
-		for (Unit unit : UNITS)
-			for (int[] alternatives : unit.items)
-			{
-				if (Arrays.stream(alternatives).noneMatch(id -> id == itemId)) continue;
-				used = true;
-				if (filled != null && filled.contains(unit.id)) continue;
-				int reserved = Arrays.stream(alternatives).filter(id -> id == itemId || inBank.test(id))
-					.findFirst().orElse(itemId);
-				if (reserved == itemId) needed.put(unit.id, unit.tier + ": " + unit.place);
-				else covered = true;
-			}
-		if (!used) return "";
-		if (needed.isEmpty()) return covered
-			? "Clues: no need to keep this one, another item in your bank covers it."
+		List<Unit> unfilled = UNITS.stream().filter(unit -> unit.uses(itemId))
+			.filter(unit -> filled == null || !filled.contains(unit.id)).collect(Collectors.toList());
+		if (unfilled.isEmpty()) return UNITS.stream().noneMatch(unit -> unit.uses(itemId)) ? ""
 			: "Clues: no need to keep one, every STASH unit that uses it is filled.";
+		List<Unit> needed = unfilled.stream().filter(unit -> unit.reserves(itemId, inBank)).collect(Collectors.toList());
+		if (needed.isEmpty()) return "Clues: no need to keep this one, another item in your bank covers it.";
 		int count = needed.size();
-		String places = " (" + String.join("; ", needed.values()) + ").";
+		String places = " (" + needed.stream().map(unit -> unit.tier + ": " + unit.place).collect(Collectors.joining("; ")) + ").";
 		if (filled == null) return "Clues: used by " + count + " STASH unit" + (count == 1 ? "" : "s") + places
 			+ "\nTurn on the STASH Tracker plugin and open a STASH chart once to leave out the filled ones.";
 		return (quantity > count ? "Clues: keep " + count + " of your " + quantity
 			: "Clues: keep " + count + (quantity < count ? ", you have " + quantity + " here" : ""))
 			+ " for unfilled STASH unit" + (count == 1 ? "" : "s") + places;
+	}
+
+	/** One line for the bank hover, only while a unit still needs the item; empty when that is unknown. */
+	public static String shortNote(int itemId, IntPredicate inBank, Set<Integer> filled)
+	{
+		if (filled == null) return "";
+		List<String> places = UNITS.stream().filter(unit -> !filled.contains(unit.id) && unit.reserves(itemId, inBank))
+			.map(unit -> unit.place).collect(Collectors.toList());
+		return places.isEmpty() ? "" : "Clues: keep " + places.size() + " (" + String.join(", ", places) + ")";
 	}
 
 	private static List<Unit> load()
@@ -106,6 +103,18 @@ public final class ClueStashItems
 			this.place = place;
 			this.items = items;
 			this.trackerName = trackerName;
+		}
+
+		private boolean uses(int itemId)
+		{
+			return items.stream().anyMatch(alternatives -> Arrays.stream(alternatives).anyMatch(id -> id == itemId));
+		}
+
+		/** Whether this item, rather than a preferred alternative in the bank, is the one to keep. */
+		private boolean reserves(int itemId, IntPredicate inBank)
+		{
+			return items.stream().anyMatch(alternatives -> Arrays.stream(alternatives)
+				.filter(id -> id == itemId || inBank.test(id)).findFirst().orElse(-1) == itemId);
 		}
 	}
 }

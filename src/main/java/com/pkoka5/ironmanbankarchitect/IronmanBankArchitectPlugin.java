@@ -69,6 +69,9 @@ public final class IronmanBankArchitectPlugin extends Plugin
 	private OverlayManager overlayManager;
 
 	@Inject
+	private net.runelite.client.ui.overlay.tooltip.TooltipManager tooltipManager;
+
+	@Inject
 	private ItemManager itemManager;
 	@Inject
 	private SpriteManager spriteManager;
@@ -93,6 +96,7 @@ public final class IronmanBankArchitectPlugin extends Plugin
 	private BankAnalysis bankAnalysis;
 	private BankGuideOverlay guideOverlay;
 	private BankCategoryOverlay categoryOverlay;
+	private BankClueTooltipOverlay clueTooltipOverlay;
 	private BankBlueprintOverlay blueprintOverlay;
 	/** Items in the bank of the blueprint last asked about; only the Swing thread reads clue notes. */
 	private BankOrganizationPreview clueNoteBank;
@@ -130,6 +134,9 @@ public final class IronmanBankArchitectPlugin extends Plugin
 		categoryOverlay = new BankCategoryOverlay(this, client, guideController, config,
 			reservations);
 		overlayManager.add(categoryOverlay);
+		clueTooltipOverlay = new BankClueTooltipOverlay(this, client, config, tooltipManager, reservations,
+			this::filledStashUnits);
+		overlayManager.add(clueTooltipOverlay);
 		blueprintOverlay = new BankBlueprintOverlay(this, client, this::bankPreviewIcon,
 			this::bankBackground, reservations, () -> {
 			IronmanBankArchitectPanel currentPanel = panel;
@@ -187,6 +194,11 @@ public final class IronmanBankArchitectPlugin extends Plugin
 		{
 			overlayManager.remove(categoryOverlay);
 			categoryOverlay = null;
+		}
+		if (clueTooltipOverlay != null)
+		{
+			overlayManager.remove(clueTooltipOverlay);
+			clueTooltipOverlay = null;
 		}
 
 		if (panel != null)
@@ -367,7 +379,7 @@ public final class IronmanBankArchitectPlugin extends Plugin
 		if (IronmanBankArchitectConfig.GROUP.equals(event.getGroup())
 			&& !String.valueOf(event.getKey()).endsWith(".rememberedBlueprint")
 			&& !Arrays.asList("suggestNextMove", "showCategoryOverlay", "hideSortedHighlights",
-				"categoryOverlayOpacity", "lastSeenRelease").contains(event.getKey()))
+				"categoryOverlayOpacity", "lastSeenRelease", "showClueNotes").contains(event.getKey()))
 			refreshSettings();
 	}
 

@@ -130,6 +130,8 @@ one and names them. Each unfilled unit needs its own copy, and filled units need
 none. Which units are filled comes from the separate **STASH Tracker** plugin, so
 turn that on and open a STASH chart once per account. Without it the tooltip lists
 every unit that uses the item. The note is advice only and never moves an item.
+Hovering over an item in the bank shows a short version while a unit still needs
+it; **Clue items on bank hover** turns that off.
 
 In the main tab, assigning an
 item to Frequently Used also changes its sorting role, even when its original
