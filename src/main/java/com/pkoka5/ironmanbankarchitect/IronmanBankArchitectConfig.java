@@ -141,6 +141,18 @@ public interface IronmanBankArchitectConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "showItemNotes",
+		section = guidanceSection,
+		position = 5,
+		name = "Item notes on bank hover",
+		description = "When you hover over a bank item, show your own keep, alch or drop note for it. Notes come from bank-architect/item-notes.json in the RuneLite folder and are read when the bank opens."
+	)
+	default boolean showItemNotes()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "gearLayout",
 		section = gearSection,
 		position = 0,

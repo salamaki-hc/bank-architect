@@ -133,6 +133,11 @@ every unit that uses the item. The note is advice only and never moves an item.
 Hovering over an item in the bank shows a short version while a unit still needs
 it; **Clue items on bank hover** turns that off.
 
+The hover can also show your own decision for an item, such as "Alch: no clue needs
+it". Put them in `bank-architect/item-notes.json` in the RuneLite folder, as
+`{"Rune mace": {"verdict": "alch", "reason": "No clue needs it"}}`. The file is read
+when the bank opens; **Item notes on bank hover** turns the notes off.
+
 In the main tab, assigning an
 item to Frequently Used also changes its sorting role, even when its original
 classification is Currency. A tag selects a group; it does not fix an exact slot.

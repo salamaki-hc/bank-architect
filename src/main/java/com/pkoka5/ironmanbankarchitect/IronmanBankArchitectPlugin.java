@@ -1,5 +1,6 @@
 package com.pkoka5.ironmanbankarchitect;
 
+import com.google.gson.Gson;
 import com.google.inject.Provides;
 import com.google.common.cache.*;
 import com.pkoka5.ironmanbankarchitect.analysis.*;
@@ -13,6 +14,8 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.function.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -24,6 +27,7 @@ import net.runelite.api.events.*;
 import net.runelite.api.gameval.*;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.widgets.Widget;
+import net.runelite.client.RuneLite;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.*;
@@ -53,6 +57,8 @@ public final class IronmanBankArchitectPlugin extends Plugin
 	private static final String[] OPTION_KEYS = {"alchPile", "gearLayout", "utilitiesLayout", "toolsLayout",
 		"resourcesLayout", "cluesLayout", "keepDoseRows", "fillHerbloreRows", "potionDoses", "runeOrder",
 		"teleportOrder", "gatherFrequentlyUsed", "alchMode"};
+
+	private static final Path ITEM_NOTES = RuneLite.RUNELITE_DIR.toPath().resolve("bank-architect").resolve("item-notes.json");
 
 	private static final Logger log = LoggerFactory.getLogger(IronmanBankArchitectPlugin.class);
 
@@ -89,6 +95,8 @@ public final class IronmanBankArchitectPlugin extends Plugin
 
 	@Inject
 	private ScheduledExecutorService analysisExecutor;
+	@Inject
+	private Gson gson;
 
 	private NavigationButton navigationButton;
 	private IronmanBankArchitectPanel panel;
@@ -97,6 +105,7 @@ public final class IronmanBankArchitectPlugin extends Plugin
 	private BankGuideOverlay guideOverlay;
 	private BankCategoryOverlay categoryOverlay;
 	private BankClueTooltipOverlay clueTooltipOverlay;
+	private volatile Map<String, String> itemNotes = Collections.emptyMap();
 	private BankBlueprintOverlay blueprintOverlay;
 	/** Items in the bank of the blueprint last asked about; only the Swing thread reads clue notes. */
 	private BankOrganizationPreview clueNoteBank;
@@ -135,7 +144,7 @@ public final class IronmanBankArchitectPlugin extends Plugin
 			reservations);
 		overlayManager.add(categoryOverlay);
 		clueTooltipOverlay = new BankClueTooltipOverlay(this, client, config, tooltipManager, reservations,
-			this::filledStashUnits);
+			this::filledStashUnits, () -> itemNotes);
 		overlayManager.add(clueTooltipOverlay);
 		blueprintOverlay = new BankBlueprintOverlay(this, client, this::bankPreviewIcon,
 			this::bankBackground, reservations, () -> {
@@ -1110,6 +1119,23 @@ public final class IronmanBankArchitectPlugin extends Plugin
 			equipment.getAmagic(), equipment.getArange(), equipment.getStr(), equipment.getRstr(),
 			equipment.getPrayer(), equipment.getDstab(), equipment.getDslash(), equipment.getDcrush(),
 			equipment.getDmagic(), equipment.getDrange(), magicDamageTenths, equipment.getAspeed()));
+	}
+
+	/** Reads the notes each time the bank opens, so edits show without a restart. */
+	@Subscribe
+	public void onWidgetLoaded(WidgetLoaded event)
+	{
+		if (event.getGroupId() != InterfaceID.BANKMAIN || !config.showItemNotes()) return;
+		analysisExecutor.execute(() -> {
+			try
+			{
+				itemNotes = BankItemNotes.read(ITEM_NOTES, gson);
+			}
+			catch (IOException ex)
+			{
+				log.warn("Keeping the previous item notes", ex);
+			}
+		});
 	}
 
 	private String clueNote(BankPreviewItem item)

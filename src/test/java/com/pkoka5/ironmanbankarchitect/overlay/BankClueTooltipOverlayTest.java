@@ -16,6 +16,10 @@ public class BankClueTooltipOverlayTest
 	private int widgetId = InterfaceID.Bankmain.ITEMS;
 	private boolean menuOpen;
 	private boolean enabled = true;
+	private boolean notesEnabled = true;
+	private int itemId = 1079;
+	private int placeholderTemplate = -1;
+	private Map<String, String> notes = Collections.emptyMap();
 	private Set<Integer> filled = Collections.emptySet();
 	private final BankOverlayReservations reservations = new BankOverlayReservations();
 
@@ -44,6 +48,28 @@ public class BankClueTooltipOverlayTest
 		assertTrue(hover().isEmpty());
 	}
 
+	@Test public void theItemNoteFollowsTheClueLineAndWorksWithoutIt()
+	{
+		notes = Collections.singletonMap("Rune platelegs", "Alch: spare");
+		assertEquals(Collections.singletonList(
+			"Clues: keep 2 (East of the Level 19 Wilderness Obelisk, Jiggig)</br>Alch: spare"), hover());
+		enabled = false;
+		assertEquals(Collections.singletonList("Alch: spare"), hover());
+		notesEnabled = false;
+		assertTrue(hover().isEmpty());
+	}
+
+	@Test public void placeholdersAndEmptySlotsHaveNoItemNote()
+	{
+		notes = Collections.singletonMap("Rune platelegs", "Alch: spare");
+		enabled = false;
+		placeholderTemplate = 14401;
+		assertTrue(hover().isEmpty());
+		placeholderTemplate = -1;
+		itemId = -1;
+		assertTrue(hover().isEmpty());
+	}
+
 	private List<String> hover()
 	{
 		List<String> shown = new ArrayList<>();
@@ -51,11 +77,14 @@ public class BankClueTooltipOverlayTest
 		{
 			@Override public void add(Tooltip tooltip) { shown.add(tooltip.getText()); }
 		};
-		Widget widget = proxy(Widget.class, "getId", widgetId, "getItemId", 1079);
+		Widget widget = proxy(Widget.class, "getId", widgetId, "getItemId", itemId);
 		MenuEntry entry = proxy(MenuEntry.class, "getWidget", widget);
-		Client client = proxy(Client.class, "isMenuOpen", menuOpen, "getMenuEntries", new MenuEntry[] {entry});
-		IronmanBankArchitectConfig config = proxy(IronmanBankArchitectConfig.class, "showClueNotes", enabled);
-		new BankClueTooltipOverlay(null, client, config, tooltips, reservations, () -> filled).render(null);
+		Client client = proxy(Client.class, "isMenuOpen", menuOpen, "getMenuEntries", new MenuEntry[] {entry},
+			"getItemDefinition", proxy(ItemComposition.class, "getName", "Rune platelegs",
+				"getPlaceholderTemplateId", placeholderTemplate));
+		IronmanBankArchitectConfig config = proxy(IronmanBankArchitectConfig.class, "showClueNotes", enabled,
+			"showItemNotes", notesEnabled);
+		new BankClueTooltipOverlay(null, client, config, tooltips, reservations, () -> filled, () -> notes).render(null);
 		return shown;
 	}
 
