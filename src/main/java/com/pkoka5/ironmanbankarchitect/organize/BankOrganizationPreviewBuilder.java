@@ -134,7 +134,10 @@ public final class BankOrganizationPreviewBuilder
 		{
 			if (!options.alchPile() || options.alchMode() == AlchMode.FIXED) break;
 			int itemId = bankItem.getItemId();
-			recorded.add(itemId);
+			Optional<GearStats> stats = gearStats.statsFor(itemId);
+			// Gear the player cannot equip yet replaces nothing.
+			boolean wearable = stats.map(GearStats::isWearable).orElse(true);
+			if (wearable) recorded.add(itemId);
 			if (!bankItem.isPlaceholder()) realOwned.add(itemId);
 			BankTag choice = overrideTag(overrides, itemId);
 			BankCategory legacyChoice = overriddenCategory(preset, overrides, itemId);
@@ -143,8 +146,7 @@ public final class BankOrganizationPreviewBuilder
 			BlueprintItemOrders.Destination saved = options.itemOrders().destinations().get(itemId + "#0");
 			if (saved != null && (captured
 				|| plan != null && plan.destinationOf(saved.tag) == saved.tab)) choices.put(itemId, saved.tag);
-			Optional<GearStats> stats = gearStats.statsFor(bankItem.getItemId());
-			if (stats.isPresent())
+			if (stats.isPresent() && wearable)
 			{
 				CatalogItem catalogItem = effectiveCatalogItem(catalog.describeOrUnknown(bankItem.getItemId()),
 					bankItem.getItemId(), gearStats);
@@ -308,6 +310,8 @@ public final class BankOrganizationPreviewBuilder
 				}
 			}
 
+			if (!gearStats.statsFor(bankItem.getItemId()).map(GearStats::isWearable).orElse(true))
+				reason += " You do not have the levels to equip this yet.";
 			preview.add(toLayoutEntry(bankItem, catalogItem,
 				routedTag == null ? null : routedTag.getKey(), reason));
 			if (routedTag != null)

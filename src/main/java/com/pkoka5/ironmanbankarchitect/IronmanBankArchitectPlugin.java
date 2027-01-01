@@ -1115,10 +1115,13 @@ public final class IronmanBankArchitectPlugin extends Plugin
 		// Magic damage is a percentage; keep it in tenths so the comparison never
 		// depends on float equality.
 		int magicDamageTenths = Math.round(equipment.getMdmg() * 10f);
-		return Optional.of(new GearStats(slot, equipment.getAstab(), equipment.getAslash(), equipment.getAcrush(),
+		GearStats gear = new GearStats(slot, equipment.getAstab(), equipment.getAslash(), equipment.getAcrush(),
 			equipment.getAmagic(), equipment.getArange(), equipment.getStr(), equipment.getRstr(),
 			equipment.getPrayer(), equipment.getDstab(), equipment.getDslash(), equipment.getDcrush(),
-			equipment.getDmagic(), equipment.getDrange(), magicDamageTenths, equipment.getAspeed()));
+			equipment.getDmagic(), equipment.getDrange(), magicDamageTenths, equipment.getAspeed());
+		ItemComposition composition = itemManager.getItemComposition(itemId);
+		return Optional.of(composition == null
+			|| EquipRequirements.met(composition::getIntValue, client::getRealSkillLevel) ? gear : gear.unwearable());
 	}
 
 	/** Reads the notes each time the bank opens, so edits show without a restart. */

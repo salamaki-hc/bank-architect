@@ -28,6 +28,7 @@ public final class GearStats
 	private final int magicDamageTenths;
 	private final int attackSpeed;
 	private final boolean comparable;
+	private final boolean wearable;
 
 	/**
 	 * Tier-only stats: enough to score and lay out an item, but not enough to
@@ -38,7 +39,7 @@ public final class GearStats
 		int rangedAttack, int meleeStrength, int rangedStrength, int prayerBonus, int defenceSum)
 	{
 		this(slot, stabAttack, slashAttack, crushAttack, magicAttack, rangedAttack, meleeStrength,
-			rangedStrength, prayerBonus, defenceSum, 0, 0, 0, 0, 0, 0, 0, false);
+			rangedStrength, prayerBonus, defenceSum, 0, 0, 0, 0, 0, 0, 0, false, true);
 	}
 
 	/**
@@ -56,13 +57,13 @@ public final class GearStats
 			rangedStrength, prayerBonus,
 			stabDefence + slashDefence + crushDefence + magicDefence + rangedDefence,
 			stabDefence, slashDefence, crushDefence, magicDefence, rangedDefence,
-			magicDamageTenths, attackSpeed, true);
+			magicDamageTenths, attackSpeed, true, true);
 	}
 
 	private GearStats(GearSlot slot, int stabAttack, int slashAttack, int crushAttack, int magicAttack,
 		int rangedAttack, int meleeStrength, int rangedStrength, int prayerBonus, int defenceSum,
 		int stabDefence, int slashDefence, int crushDefence, int magicDefence, int rangedDefence,
-		int magicDamageTenths, int attackSpeed, boolean comparable)
+		int magicDamageTenths, int attackSpeed, boolean comparable, boolean wearable)
 	{
 		this.slot = Objects.requireNonNull(slot, "slot");
 		this.stabAttack = stabAttack;
@@ -82,6 +83,21 @@ public final class GearStats
 		this.magicDamageTenths = magicDamageTenths;
 		this.attackSpeed = attackSpeed;
 		this.comparable = comparable;
+		this.wearable = wearable;
+	}
+
+	/** The same stats for an item the player does not have the levels to equip yet. */
+	public GearStats unwearable()
+	{
+		return new GearStats(slot, stabAttack, slashAttack, crushAttack, magicAttack, rangedAttack, meleeStrength,
+			rangedStrength, prayerBonus, defenceSum, stabDefence, slashDefence, crushDefence, magicDefence,
+			rangedDefence, magicDamageTenths, attackSpeed, comparable, false);
+	}
+
+	/** False only when the player is known to miss a level the item needs. */
+	public boolean isWearable()
+	{
+		return wearable;
 	}
 
 	/** True when the full stat vector is known, so items can be compared. */
@@ -95,14 +111,14 @@ public final class GearStats
 	{
 		if (!(other instanceof GearStats)) return false;
 		GearStats stats = (GearStats) other;
-		return slot == stats.slot && comparable == stats.comparable && defenceSum == stats.defenceSum
+		return slot == stats.slot && comparable == stats.comparable && wearable == stats.wearable && defenceSum == stats.defenceSum
 			&& java.util.Arrays.equals(comparisonVector(), stats.comparisonVector());
 	}
 
 	@Override
 	public int hashCode()
 	{
-		return Objects.hash(slot, comparable, defenceSum, java.util.Arrays.hashCode(comparisonVector()));
+		return Objects.hash(slot, comparable, wearable, defenceSum, java.util.Arrays.hashCode(comparisonVector()));
 	}
 
 	/**

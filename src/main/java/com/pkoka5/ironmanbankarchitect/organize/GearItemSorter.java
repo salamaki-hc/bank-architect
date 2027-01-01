@@ -89,6 +89,8 @@ final class GearItemSorter
 		for (BankPreviewItem item : items)
 		{
 			if (voidKit && GearSetSemanticRuleSet.isVoid(item.getItemId())) continue;
+			// Gear above the player's levels waits with the other gear until it can be worn.
+			if (!gearStats.statsFor(item.getItemId()).map(GearStats::isWearable).orElse(true)) continue;
 			int style = styleRankOf(item, gearStats);
 			int slot = slotRankOf(item, gearStats);
 			if (slot == 11)
